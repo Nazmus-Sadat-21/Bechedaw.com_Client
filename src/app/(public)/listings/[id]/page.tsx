@@ -3,8 +3,11 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { Eye, MapPin } from "lucide-react"
 
+import { BuyNowButton } from "@/components/listings/BuyNowButton"
 import { Gallery } from "@/components/listings/Gallery"
+import { RelatedListings } from "@/components/listings/RelatedListings"
 import { SellerCard } from "@/components/listings/SellerCard"
+import { SellerReviews } from "@/components/listings/SellerReviews"
 import { ConditionBadge } from "@/components/shared/ConditionBadge"
 import { Container } from "@/components/shared/Container"
 import { PriceTag } from "@/components/shared/PriceTag"
@@ -18,7 +21,7 @@ import {
 } from "@/components/ui/breadcrumb"
 import { formatDate } from "@/lib/format"
 import { serverGet } from "@/lib/server-api"
-import type { Listing } from "@/types"
+import type { Listing, Review } from "@/types"
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -50,6 +53,17 @@ export default async function ListingDetailsPage({ params }: Props) {
 
   if (listing === undefined) throw new Error("Could not load this listing")
   if (listing === null || !["approved", "active", "sold"].includes(listing.status)) notFound()
+
+  const [reviewsRes, relatedRes] = await Promise.all([
+    listing.seller
+      ? serverGet<Review[]>(`/reviews/seller/${encodeURIComponent(listing.seller._id)}`, { limit: 6 }).catch(() => null)
+      : null,
+    listing.categoryId
+      ? serverGet<Listing[]>("/listings", { category: listing.categoryId, limit: 5 }).catch(() => null)
+      : null,
+  ])
+  const reviews = reviewsRes?.data ?? []
+  const related = (relatedRes?.data ?? []).filter((item) => item._id !== listing._id).slice(0, 4)
 
   return (
     <main className="py-8">
@@ -104,9 +118,13 @@ export default async function ListingDetailsPage({ params }: Props) {
                 {listing.description}
               </p>
             </div>
+            <BuyNowButton listing={listing} />
             {listing.seller ? <SellerCard seller={listing.seller} /> : null}
           </div>
         </div>
+
+        <SellerReviews reviews={reviews} />
+        <RelatedListings listings={related} />
       </Container>
     </main>
   )
