@@ -139,3 +139,84 @@ export interface AppNotification {
   isRead: boolean
   createdAt: string
 }
+
+export interface PublicStats {
+  activeListings: number
+  verifiedSellers: number
+  completedOrders: number
+  categories: number
+}
+
+export interface ChatMessage {
+  role: "user" | "assistant"
+  content: string
+}
+
+export interface AiChatResponse {
+  reply: string
+  listings: Listing[]
+}
+
+export interface ContactPayload {
+  name: string
+  email: string
+  subject: string
+  message: string
+}
+
+export interface ListingInput {
+  title: string
+  description: string
+  images: string[]
+  price: number
+  categoryId: string
+  condition: Condition
+  location: string
+}
+
+export interface CategoryInput {
+  name: string
+  description?: string
+  image?: string
+  isActive: boolean
+}
+
+export interface UserStats {
+  totalOrders: number
+  totalSpent: number
+  wishlistCount: number
+  recentOrders: Order[]
+  recentReviews: Review[]
+  spendingChart?: { month: string; amount: number }[]
+}
+
+export interface SellerStats {
+  listingCounts: Record<ListingStatus, number>
+  ordersReceived: number
+  revenue: number
+  pendingShipments: number
+  monthlyRevenue: { month: string; amount: number }[]
+  monthlyOrders: { month: string; count: number }[]
+  recentOrders: Order[]
+}
+
+export interface AdminStats {
+  totals: {
+    users: number
+    sellers: number
+    listings: number
+    orders: number
+    revenue: number
+  }
+  monthlyListingTrend: { month: string; count: number }[]
+  monthlyOrderTrend: { month: string; count: number }[]
+  listingStatusDistribution: Record<string, number>
+  popularCategories: { name: string; count: number }[]
+  applicationCounts: Record<ApplicationStatus, number>
+  applicationApprovalTrend: { month: string; count: number }[]
+}
+
+export interface ListResult<T> {
+  items: T[]
+  meta: PageMeta
+}
