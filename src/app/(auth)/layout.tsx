@@ -1,6 +1,7 @@
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
+import { BackButton } from "@/components/auth/BackButton"
 import { Logo } from "@/components/shared/Logo"
 import { auth } from "@/lib/auth"
 import { roleHome } from "@/lib/auth-redirect"
@@ -46,8 +47,11 @@ export default async function AuthLayout({
         </p>
       </aside>
       <section className="flex flex-col bg-bone px-4 py-8 md:px-10">
-        <div className="mb-8 lg:hidden">
-          <Logo />
+        <div className="mb-8 flex items-center justify-between">
+          <BackButton />
+          <div className="lg:hidden">
+            <Logo />
+          </div>
         </div>
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center">
           {children}
