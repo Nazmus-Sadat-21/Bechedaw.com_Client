@@ -12,6 +12,7 @@ import { toast } from "sonner"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { PasswordInput } from "@/components/auth/PasswordInput"
 import { Input } from "@/components/ui/input"
 import { authClient } from "@/lib/auth-client"
 import { roleHome, safeRedirect } from "@/lib/auth-redirect"
@@ -92,12 +93,17 @@ export function LoginForm({ redirectTo, banned }: LoginFormProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <p className="font-mono text-xs uppercase tracking-widest text-ignition-600">Welcome back</p>
-        <h1 className="font-display text-3xl font-black tracking-[-0.04em] text-graphite">
+      <header className="flex flex-col gap-2">
+        <p className="font-mono text-xs tracking-widest text-ignition-600 uppercase dark:text-ignition">
+          Welcome back
+        </p>
+        <h1 className="text-3xl leading-tight font-black tracking-[-0.03em] sm:text-4xl">
           Log in to Bechedaw
         </h1>
-      </div>
+        <p className="text-sm text-graphite-muted sm:text-base">
+          Enter your details to pick up where you left off.
+        </p>
+      </header>
 
       {banned ? (
         <Alert variant="destructive">
@@ -128,9 +134,8 @@ export function LoginForm({ redirectTo, banned }: LoginFormProps) {
           </Field>
           <Field data-invalid={!!errors.password}>
             <FieldLabel htmlFor="password">Password</FieldLabel>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="current-password"
               aria-invalid={!!errors.password}
               {...register("password")}
@@ -145,10 +150,17 @@ export function LoginForm({ redirectTo, banned }: LoginFormProps) {
       </form>
 
       {googleEnabled ? (
-        <Button type="button" variant="outline" size="lg" onClick={handleGoogle}>
-          <FaGoogle aria-hidden="true" />
-          Continue with Google
-        </Button>
+        <>
+          <div className="flex items-center gap-3 text-xs text-graphite-muted" aria-hidden="true">
+            <span className="h-px flex-1 bg-border" />
+            or
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <Button type="button" variant="outline" size="lg" onClick={handleGoogle}>
+            <FaGoogle aria-hidden="true" />
+            Continue with Google
+          </Button>
+        </>
       ) : null}
 
       {demoAccounts.length > 0 ? (
@@ -175,7 +187,7 @@ export function LoginForm({ redirectTo, banned }: LoginFormProps) {
         </div>
       ) : null}
 
-      <p className="text-sm text-graphite-muted">
+      <p className="text-center text-sm text-graphite-muted">
         New to Bechedaw?{" "}
         <Link
           href="/register"

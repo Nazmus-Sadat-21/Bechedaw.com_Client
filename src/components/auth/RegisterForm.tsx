@@ -11,6 +11,7 @@ import { toast } from "sonner"
 import { ImageUploader } from "@/components/shared/ImageUploader"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { PasswordInput } from "@/components/auth/PasswordInput"
 import { Input } from "@/components/ui/input"
 import { authClient } from "@/lib/auth-client"
 import { roleHome } from "@/lib/auth-redirect"
@@ -62,14 +63,17 @@ export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <p className="font-mono text-xs uppercase tracking-widest text-ignition-600">
+      <header className="flex flex-col gap-2">
+        <p className="font-mono text-xs tracking-widest text-ignition-600 uppercase dark:text-ignition">
           Create account
         </p>
-        <h1 className="font-display text-3xl font-black tracking-[-0.04em] text-graphite">
+        <h1 className="text-3xl leading-tight font-black tracking-[-0.03em] sm:text-4xl">
           Join Bechedaw
         </h1>
-      </div>
+        <p className="text-sm text-graphite-muted sm:text-base">
+          Create a free account to buy, sell and track your orders.
+        </p>
+      </header>
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <FieldGroup>
@@ -77,7 +81,7 @@ export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }
             control={control}
             name="role"
             render={({ field }) => (
-              <fieldset className="grid grid-cols-2 gap-3">
+              <fieldset className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
                 <legend className="mb-2 text-sm font-semibold text-graphite">I want to</legend>
                 {roleOptions.map(({ value, title, hint, icon: Icon }) => (
                   <label
@@ -124,9 +128,8 @@ export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }
 
           <Field data-invalid={!!errors.password}>
             <FieldLabel htmlFor="password">Password</FieldLabel>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="new-password"
               aria-invalid={!!errors.password}
               {...register("password")}
@@ -176,7 +179,7 @@ export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }
         </FieldGroup>
       </form>
 
-      <p className="text-sm text-graphite-muted">
+      <p className="text-center text-sm text-graphite-muted">
         Already have an account?{" "}
         <Link href="/login" className="font-semibold text-graphite underline decoration-ignition underline-offset-4">
           Log in
