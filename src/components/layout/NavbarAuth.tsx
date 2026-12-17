@@ -2,15 +2,21 @@
 
 import Link from "next/link"
 
+import { UserMenu } from "@/components/layout/UserMenu"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useRole } from "@/hooks/useRole"
 import { cn } from "@/lib/utils"
 
 export function NavbarAuth() {
-  const isPending = false
+  const { isPending, isAuthenticated } = useRole()
 
   if (isPending) {
     return <Skeleton className="size-10 rounded-full" />
+  }
+
+  if (isAuthenticated) {
+    return <UserMenu />
   }
 
   return (
