@@ -1,5 +1,7 @@
 "use client"
 
+import { Reveal } from "@/components/motion/Reveal"
+import { Stagger, StaggerItem } from "@/components/motion/Stagger"
 import { Container } from "@/components/shared/Container"
 import { SectionHeading } from "@/components/shared/SectionHeading"
 import { Logo } from "@/components/shared/Logo"
@@ -67,7 +69,7 @@ export default function DesignPage() {
   return (
     <main className="min-h-screen bg-background py-12">
       <Container className="flex flex-col gap-16">
-        <div>
+        <Reveal>
           <Logo />
           <SectionHeading
             className="mt-12"
@@ -76,20 +78,22 @@ export default function DesignPage() {
             description="Every token, component and state in one temporary preview."
             action={<StatusBadge status="approved" />}
           />
-        </div>
+        </Reveal>
 
         <Card className="surface-card">
           <CardHeader>
             <CardTitle>Palette</CardTitle>
           </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
-            {colors.map((color) => (
-              <div key={color.name} className="flex flex-col gap-2">
-                <div className={`h-20 rounded-lg border border-bone-300 ${color.className}`} />
-                <span className="font-mono text-xs uppercase tracking-widest">{color.name}</span>
-                <span className="font-mono text-xs text-graphite-muted">{color.token}</span>
-              </div>
-            ))}
+          <CardContent>
+            <Stagger className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-5">
+              {colors.map((color) => (
+                <StaggerItem key={color.name} className="flex flex-col gap-2">
+                  <div className={`h-20 rounded-lg border border-bone-300 ${color.className}`} />
+                  <span className="font-mono text-xs uppercase tracking-widest">{color.name}</span>
+                  <span className="font-mono text-xs text-graphite-muted">{color.token}</span>
+                </StaggerItem>
+              ))}
+            </Stagger>
           </CardContent>
         </Card>
 
