@@ -14,7 +14,7 @@ const reasons = [
 
 export function WhyChooseUs() {
   return (
-    <section className="border-y border-bone-200 bg-bone-50 py-16">
+    <section className="border-y border-bone-200 bg-bone-50 py-16 md:py-24">
       <Container className="flex flex-col gap-8">
         <SectionHeading
           eyebrow="Why us"
@@ -24,7 +24,7 @@ export function WhyChooseUs() {
         <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {reasons.map(({ icon: Icon, title, text }) => (
             <StaggerItem key={title} className="flex flex-col gap-3 rounded-xl border border-bone-300 bg-bone p-5">
-              <span className="flex size-10 items-center justify-center rounded-lg bg-graphite text-bone">
+              <span className="flex size-10 items-center justify-center rounded-lg bg-ink text-paper">
                 <Icon className="size-5" aria-hidden="true" />
               </span>
               <h3 className="text-base font-bold">{title}</h3>

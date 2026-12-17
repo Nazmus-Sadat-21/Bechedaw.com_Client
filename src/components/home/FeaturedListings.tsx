@@ -22,7 +22,7 @@ export function FeaturedListings() {
   })
 
   return (
-    <section className="py-16">
+    <section className="py-16 md:py-24">
       <Container className="flex flex-col gap-8">
         <SectionHeading
           eyebrow="Featured"

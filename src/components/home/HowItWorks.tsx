@@ -13,7 +13,7 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <section className="py-16">
+    <section className="py-16 md:py-24">
       <Container className="flex flex-col gap-8">
         <SectionHeading
           eyebrow="How it works"
@@ -24,7 +24,7 @@ export function HowItWorks() {
           {steps.map(({ icon: Icon, title, text }, index) => (
             <StaggerItem
               key={title}
-              className="flex flex-col gap-3 rounded-xl border border-bone-300 bg-bone-50 p-5"
+              className="flex flex-col gap-3 rounded-2xl border border-bone-300 bg-bone-50 p-6 transition-shadow hover:shadow-brand"
             >
               <div className="flex items-center justify-between">
                 <span className="font-mono text-4xl font-medium text-graphite/30">

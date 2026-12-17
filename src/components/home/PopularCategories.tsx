@@ -23,7 +23,7 @@ export function PopularCategories() {
   })
 
   return (
-    <section className="border-y border-bone-200 bg-bone-50 py-16">
+    <section className="border-y border-bone-200 bg-bone-50 py-16 md:py-24">
       <Container className="flex flex-col gap-8">
         <SectionHeading
           eyebrow="Categories"
@@ -33,7 +33,7 @@ export function PopularCategories() {
         {isPending ? (
           <div className={gridClass}>
             {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-36 rounded-xl" />
+              <Skeleton key={i} className="h-40 rounded-xl" />
             ))}
           </div>
         ) : isError ? (
@@ -45,7 +45,7 @@ export function PopularCategories() {
             {data.slice(0, 8).map((category) => (
               <StaggerItem key={category._id} className="h-full">
                 <Link href={`/categories/${category._id}`} className="group block h-full rounded-xl">
-                  <Card className="relative h-36 overflow-hidden transition-colors group-hover:border-ignition">
+                  <Card className="relative h-40 overflow-hidden transition-all group-hover:-translate-y-0.5 group-hover:border-ignition group-hover:shadow-brand-hover">
                     {category.image ? (
                       <Image
                         src={category.image}
@@ -56,7 +56,9 @@ export function PopularCategories() {
                       />
                     ) : null}
                     <div className="relative flex h-full flex-col justify-between p-4">
-                      <Tags className="size-6 text-graphite" aria-hidden="true" />
+                      <span className="flex size-10 items-center justify-center rounded-lg bg-ignition-100 text-ink dark:text-ignition">
+                        <Tags className="size-5" aria-hidden="true" />
+                      </span>
                       <div className="flex items-end justify-between gap-2">
                         <div>
                           <h3 className="text-base font-bold">{category.name}</h3>
