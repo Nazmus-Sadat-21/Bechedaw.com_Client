@@ -78,7 +78,7 @@ export function UserMenu() {
       >
         <Avatar className="size-8">
           {user?.image ? <AvatarImage src={user.image} alt={user.name ?? "User"} /> : null}
-          <AvatarFallback className="bg-ignition font-mono text-xs text-graphite">
+          <AvatarFallback className="bg-ignition font-mono text-xs text-ink">
             {initials(user?.name ?? "User")}
           </AvatarFallback>
         </Avatar>

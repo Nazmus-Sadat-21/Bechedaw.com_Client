@@ -7,7 +7,7 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-ignition text-graphite hover:bg-ignition-600",
+        default: "bg-ignition text-ink hover:bg-ignition-600",
         outline:
           "border-graphite bg-transparent text-graphite hover:bg-bone-200 aria-expanded:bg-bone-200",
         secondary:

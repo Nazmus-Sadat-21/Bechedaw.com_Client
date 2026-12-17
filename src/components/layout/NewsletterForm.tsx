@@ -37,7 +37,7 @@ export function NewsletterForm() {
           placeholder="you@example.com"
           autoComplete="email"
           aria-invalid={error ? true : undefined}
-          className="border-graphite-600 bg-graphite-800 text-bone placeholder:text-bone/50"
+          className="border-ink-600 bg-ink-800 text-paper placeholder:text-paper/50"
         />
         <Button type="submit">Subscribe</Button>
       </div>

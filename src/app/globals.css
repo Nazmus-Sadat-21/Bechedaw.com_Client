@@ -2,6 +2,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+@custom-variant dark (&:is(.dark *));
+
 @theme inline {
   --font-display: var(--font-archivo);
   --font-sans: var(--font-inter);
@@ -18,6 +20,10 @@
   --color-ignition: var(--ignition);
   --color-ignition-600: var(--ignition-600);
   --color-ignition-100: var(--ignition-100);
+  --color-ink: var(--ink);
+  --color-ink-800: var(--ink-800);
+  --color-ink-600: var(--ink-600);
+  --color-paper: var(--paper);
   --color-success: var(--success);
   --color-danger: var(--danger);
 
@@ -83,6 +89,12 @@
   --success: #2f7d4f;
   --danger: #b3261e;
 
+  /* fixed tones that never flip with the theme (dark surfaces, text on orange) */
+  --ink: #17181b;
+  --ink-800: #232428;
+  --ink-600: #3a3c42;
+  --paper: #ece8e1;
+
   /* semantic mapping */
   --background: var(--bone);
   --foreground: var(--graphite);
@@ -91,7 +103,7 @@
   --popover: var(--bone-50);
   --popover-foreground: var(--graphite);
   --primary: var(--ignition);
-  --primary-foreground: var(--graphite);
+  --primary-foreground: var(--ink);
   --secondary: var(--graphite);
   --secondary-foreground: var(--bone);
   --muted: var(--bone-200);
@@ -104,14 +116,29 @@
   --ring: var(--ignition);
   --radius: 0.75rem;
 
-  --sidebar: var(--graphite);
-  --sidebar-foreground: var(--bone);
+  --sidebar: var(--ink);
+  --sidebar-foreground: var(--paper);
   --sidebar-primary: var(--ignition);
-  --sidebar-primary-foreground: var(--graphite);
-  --sidebar-accent: var(--graphite-800);
-  --sidebar-accent-foreground: var(--bone);
-  --sidebar-border: var(--graphite-600);
+  --sidebar-primary-foreground: var(--ink);
+  --sidebar-accent: var(--ink-800);
+  --sidebar-accent-foreground: var(--paper);
+  --sidebar-border: var(--ink-600);
   --sidebar-ring: var(--ignition);
+}
+
+.dark {
+  --bone: #101113;
+  --bone-50: #18191c;
+  --bone-200: #232428;
+  --bone-300: #33353b;
+  --graphite: #f2eee7;
+  --graphite-800: #e0dbd1;
+  --graphite-600: #c9c3b7;
+  --graphite-muted: #a3a6ad;
+  --ignition-100: #3b2216;
+  --success: #4fb27c;
+  --danger: #f0706a;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -151,8 +178,8 @@
   }
 
   ::selection {
-    background: var(--ignition-100);
-    color: var(--graphite);
+    background: var(--ignition);
+    color: var(--ink);
   }
 }
 

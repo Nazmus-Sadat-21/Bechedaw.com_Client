@@ -10,7 +10,7 @@ export function SellerCard({ seller }: { seller: NonNullable<Listing["seller"]> 
     <section aria-label="Seller" className="flex items-center gap-4 rounded-xl border border-bone-300 bg-bone-50 p-4">
       <Avatar className="size-14">
         {seller.image ? <AvatarImage src={seller.image} alt={seller.name} /> : null}
-        <AvatarFallback className="bg-ignition font-bold text-graphite">
+        <AvatarFallback className="bg-ignition font-bold text-ink">
           {seller.name.charAt(0).toUpperCase()}
         </AvatarFallback>
       </Avatar>

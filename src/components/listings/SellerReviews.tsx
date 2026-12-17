@@ -20,7 +20,7 @@ export function SellerReviews({ reviews }: { reviews: Review[] }) {
                 <div className="flex items-center gap-2">
                   <Avatar className="size-8">
                     {review.reviewer?.image ? <AvatarImage src={review.reviewer.image} alt="" /> : null}
-                    <AvatarFallback className="bg-ignition text-xs">
+                    <AvatarFallback className="bg-ignition text-xs text-ink">
                       {(review.reviewer?.name ?? "B").charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>

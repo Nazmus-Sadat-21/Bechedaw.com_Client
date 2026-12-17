@@ -7,6 +7,8 @@ interface LogoProps {
   href?: string | null
   showDomain?: boolean
   compact?: boolean
+  /** "light" is for always-dark surfaces such as the footer. */
+  tone?: "default" | "light"
 }
 
 export function Logo({
@@ -14,11 +16,12 @@ export function Logo({
   href = "/",
   showDomain = true,
   compact = false,
+  tone = "default",
 }: LogoProps) {
   const mark = (
     <span
       className={cn(
-        "flex size-9 shrink-0 items-center justify-center rounded-lg bg-ignition font-display text-xl font-black leading-none text-graphite",
+        "flex size-9 shrink-0 items-center justify-center rounded-lg bg-ignition font-display text-xl font-black leading-none text-ink",
         className
       )}
     >
@@ -38,9 +41,16 @@ export function Logo({
   const content = (
     <span className="inline-flex items-center gap-2">
       {mark}
-      <span className="font-display text-xl font-black tracking-[-0.04em] text-graphite">
+      <span
+        className={cn(
+          "font-display text-xl font-black tracking-[-0.04em]",
+          tone === "light" ? "text-paper" : "text-graphite"
+        )}
+      >
         bechedaw
-        {showDomain ? <span className="text-graphite/60">.com</span> : null}
+        {showDomain ? (
+          <span className={tone === "light" ? "text-paper/60" : "text-graphite/60"}>.com</span>
+        ) : null}
       </span>
     </span>
   )
@@ -48,7 +58,8 @@ export function Logo({
   if (href === null) return content
 
   return (
-    <Link href={href} aria-label="Bechedaw home" className="inline-flex rounded-lg">
+    <Link href={href} aria-label="Bechedaw home" className="inline-flex rounded-lg transition-opacity hover:opacity-80"
+    >
       {content}
     </Link>
   )

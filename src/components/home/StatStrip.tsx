@@ -23,12 +23,12 @@ export function StatStrip() {
   if (isError) return null
 
   return (
-    <section className="bg-ignition text-graphite" aria-label="Marketplace statistics">
+    <section className="bg-ignition text-ink" aria-label="Marketplace statistics">
       <Container className="grid grid-cols-2 gap-6 py-10 md:grid-cols-4">
         {items.map((item, index) => (
           <Reveal key={item.key} delay={index * 0.06} className="flex flex-col gap-1">
             {isPending || !data ? (
-              <Skeleton className="h-12 w-28 bg-graphite/15" />
+              <Skeleton className="h-12 w-28 bg-ink/15" />
             ) : (
               <span className="font-mono text-4xl font-medium tabular-nums md:text-5xl">
                 {new Intl.NumberFormat("en-BD").format(data[item.key])}

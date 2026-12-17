@@ -8,7 +8,7 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-ignition text-graphite [a]:hover:bg-ignition-600",
+        default: "bg-ignition text-ink [a]:hover:bg-ignition-600",
         secondary: "bg-graphite text-bone [a]:hover:bg-graphite-800",
         destructive: "bg-danger/10 text-danger [a]:hover:bg-danger/20",
         success: "bg-success/10 text-success [a]:hover:bg-success/20",

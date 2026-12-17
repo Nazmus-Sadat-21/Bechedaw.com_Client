@@ -24,7 +24,7 @@ export function NavbarAuth() {
       <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
         Login
       </Link>
-      <Link href="/register" className={cn(buttonVariants({ size: "sm" }))}>
+      <Link href="/register" className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}>
         Register
       </Link>
     </div>

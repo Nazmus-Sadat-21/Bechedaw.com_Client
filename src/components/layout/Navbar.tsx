@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 
 import { MobileNav } from "@/components/layout/MobileNav"
 import { NavbarAuth } from "@/components/layout/NavbarAuth"
+import { ThemeToggle } from "@/components/layout/ThemeToggle"
 import { SearchBar } from "@/components/layout/SearchBar"
 import { Container } from "@/components/shared/Container"
 import { Logo } from "@/components/shared/Logo"
@@ -16,9 +17,9 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-bone-200 bg-bone/95 backdrop-blur">
-      <Container className="flex h-16 items-center gap-4 md:h-18">
-        <Logo />
+      <Container className="flex h-16 items-center gap-2 md:h-18 md:gap-4">
         <MobileNav />
+        <Logo />
         <nav aria-label="Main navigation" className="ml-6 hidden items-center gap-1 md:flex">
           {siteConfig.links.map((link) => {
             const active = pathname === link.href || pathname.startsWith(`${link.href}/`)
@@ -40,7 +41,8 @@ export function Navbar() {
         <div className="ml-auto hidden w-full max-w-64 lg:block">
           <SearchBar />
         </div>
-        <div className="ml-auto flex items-center md:ml-2 lg:ml-0">
+        <div className="ml-auto flex items-center gap-1 md:ml-2 lg:ml-0">
+          <ThemeToggle />
           <NavbarAuth />
         </div>
       </Container>

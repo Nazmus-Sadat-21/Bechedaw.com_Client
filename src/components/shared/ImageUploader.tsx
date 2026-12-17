@@ -67,7 +67,7 @@ export function ImageUploader({
             type="button"
             onClick={() => onChange(value.filter((item) => item !== url))}
             aria-label="Remove image"
-            className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-graphite text-bone"
+            className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-ink text-paper"
           >
             <X className="size-3" aria-hidden="true" />
           </button>
