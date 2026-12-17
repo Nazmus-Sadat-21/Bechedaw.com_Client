@@ -6,6 +6,7 @@ import { Eye, MapPin } from "lucide-react"
 import { BuyNowButton } from "@/components/listings/BuyNowButton"
 import { Gallery } from "@/components/listings/Gallery"
 import { RelatedListings } from "@/components/listings/RelatedListings"
+import { WishlistButton } from "@/components/listings/WishlistButton"
 import { SellerCard } from "@/components/listings/SellerCard"
 import { SellerReviews } from "@/components/listings/SellerReviews"
 import { ConditionBadge } from "@/components/shared/ConditionBadge"
@@ -118,7 +119,12 @@ export default async function ListingDetailsPage({ params }: Props) {
                 {listing.description}
               </p>
             </div>
-            <BuyNowButton listing={listing} />
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex-1">
+                <BuyNowButton listing={listing} />
+              </div>
+              <WishlistButton listingId={listing._id} showLabel />
+            </div>
             {listing.seller ? <SellerCard seller={listing.seller} /> : null}
           </div>
         </div>

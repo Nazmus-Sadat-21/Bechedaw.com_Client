@@ -1,21 +1,15 @@
 import Image from "next/image"
 import Link from "next/link"
 import { MapPin } from "lucide-react"
-import type { ReactNode } from "react"
 
+import { WishlistButton } from "@/components/listings/WishlistButton"
 import { ConditionBadge } from "@/components/shared/ConditionBadge"
 import { PriceTag } from "@/components/shared/PriceTag"
 import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import type { Listing } from "@/types"
 
-interface ListingCardProps {
-  listing: Listing
-  /** Slot for the wishlist heart (added in M8). */
-  topRight?: ReactNode
-}
-
-export function ListingCard({ listing, topRight }: ListingCardProps) {
+export function ListingCard({ listing }: { listing: Listing }) {
   const image = listing.images?.[0]
 
   return (
@@ -33,7 +27,9 @@ export function ListingCard({ listing, topRight }: ListingCardProps) {
         <div className="absolute top-2 left-2">
           <ConditionBadge condition={listing.condition} className="bg-bone-50" />
         </div>
-        {topRight ? <div className="absolute top-2 right-2">{topRight}</div> : null}
+        <div className="absolute top-2 right-2">
+          <WishlistButton listingId={listing._id} />
+        </div>
       </div>
       <CardContent className="flex flex-1 flex-col gap-2 p-4">
         {listing.category ? (
