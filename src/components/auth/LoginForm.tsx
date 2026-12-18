@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, ShieldAlert } from "lucide-react"
 import { useForm } from "react-hook-form"
@@ -44,7 +43,6 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ redirectTo, banned }: LoginFormProps) {
-  const router = useRouter()
   const [formError, setFormError] = React.useState<string | null>(null)
   const target = safeRedirect(redirectTo)
 
@@ -77,8 +75,8 @@ export function LoginForm({ redirectTo, banned }: LoginFormProps) {
 
       const role = (data?.user as { role?: string } | undefined)?.role
       toast.success("Welcome back!")
-      router.push(target ?? roleHome(role))
-      router.refresh()
+      // Hard navigation guarantees the fresh session cookie is used by the proxy and server layouts.
+      window.location.assign(target ?? roleHome(role))
     } catch {
       setFormError("Network error. Check your connection and try again.")
     }

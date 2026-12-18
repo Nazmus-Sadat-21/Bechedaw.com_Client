@@ -3,7 +3,8 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb"
 import { hashPassword } from "better-auth/crypto"
 import { nextCookies } from "better-auth/next-js"
 import { jwt } from "better-auth/plugins"
-import { MongoClient } from "mongodb"
+import { APIError } from "better-auth/api"
+import { MongoClient, ObjectId } from "mongodb"
 
 const mongoUri = process.env.MONGODB_URI ?? "mongodb://localhost:27017"
 const client = new MongoClient(mongoUri)
@@ -75,9 +76,14 @@ export const auth = betterAuth({
     session: {
       create: {
         before: async (session) => {
-          const user = await db.collection("users").findOne({ id: session.userId })
+          const userId = ObjectId.isValid(session.userId)
+            ? new ObjectId(session.userId)
+            : session.userId
+          const user = await db
+            .collection("users")
+            .findOne({ $or: [{ _id: userId as ObjectId }, { id: session.userId }] })
           if (user?.isBanned === true) {
-            throw new Error("ACCOUNT_BANNED")
+            throw new APIError("FORBIDDEN", { message: "ACCOUNT_BANNED" })
           }
           return { data: session }
         },
