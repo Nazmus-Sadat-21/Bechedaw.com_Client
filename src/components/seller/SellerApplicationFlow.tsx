@@ -78,7 +78,7 @@ export function SellerApplicationFlow() {
   React.useEffect(() => {
     if (application?.status !== "approved") return
     authClient.getSession({ query: { disableCookieCache: true } }).finally(() => {
-      window.location.assign("/dashboard/seller")
+      window.location.href = "/dashboard/seller"
     })
   }, [application?.status])
 

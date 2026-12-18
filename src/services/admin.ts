@@ -131,7 +131,7 @@ export const adminService = {
   refundOrder: (id: string) =>
     result<Order>(api.patch<ApiResponse<Order>>(`/admin/orders/${id}/refund`)),
 
-  getTransactions: (params: PaginatedQuery) =>
+  getTransactions: (params: PaginatedQuery & { status?: string; search?: string }) =>
     result<Payment[]>(api.get<ApiResponse<Payment[]>>("/admin/transactions", { params })),
 
   getReviews: (params: PaginatedQuery) =>

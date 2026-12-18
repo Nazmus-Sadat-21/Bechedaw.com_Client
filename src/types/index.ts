@@ -107,6 +107,8 @@ export interface Payment {
   method: string
   status: TxStatus
   createdAt: string
+  buyer?: { name: string }
+  seller?: { name: string }
 }
 
 export interface Review {

@@ -1,12 +1,11 @@
-import { Container } from "@/components/shared/Container"
-import { SectionHeading } from "@/components/shared/SectionHeading"
+import { AdminOverview } from "@/components/admin/AdminOverview"
+import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader"
 
 export default function AdminDashboardPage() {
   return (
-    <main className="py-12">
-      <Container>
-        <SectionHeading eyebrow="Dashboard" title="Admin dashboard" description="Coming soon." />
-      </Container>
-    </main>
+    <>
+      <DashboardPageHeader title="Overview" description="Platform health at a glance." />
+      <AdminOverview />
+    </>
   )
 }

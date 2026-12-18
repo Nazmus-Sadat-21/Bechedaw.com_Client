@@ -1,5 +1,4 @@
 import {
-  Bell,
   Heart,
   LayoutDashboard,
   ListChecks,
