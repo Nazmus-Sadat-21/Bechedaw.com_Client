@@ -1,0 +1,45 @@
+import { z } from "zod"
+
+export const phoneRegex = /^(\+?88)?01[3-9]\d{8}$/
+
+export const profileSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(60, "Name must be 60 characters or fewer"),
+  image: z.string().optional(),
+  phone: z.string().trim().refine((v) => v === "" || phoneRegex.test(v), "Enter a valid Bangladeshi phone number"),
+  address: z.string().trim().max(200, "Address is too long"),
+  businessName: z.string().trim().max(80).optional(),
+  businessDescription: z.string().trim().max(500).optional(),
+})
+export type ProfileValues = z.infer<typeof profileSchema>
+
+export const reviewSchema = z.object({
+  rating: z.number().int().min(1, "Choose a rating").max(5),
+  comment: z.string().trim().min(5, "Comment must be at least 5 characters").max(500, "Comment must be 500 characters or fewer"),
+})
+export type ReviewValues = z.infer<typeof reviewSchema>
+
+export const sellerApplicationSchema = z.object({
+  businessName: z.string().trim().min(2, "Business name must be at least 2 characters").max(80, "Business name must be 80 characters or fewer"),
+  businessDescription: z.string().trim().min(20, "Describe your business in at least 20 characters").max(500, "Description must be 500 characters or fewer"),
+  nidOrDocument: z.string().min(1, "Upload an NID or business document"),
+})
+export type SellerApplicationValues = z.infer<typeof sellerApplicationSchema>
+
+export const listingSchema = z.object({
+  title: z.string().trim().min(5, "Title must be at least 5 characters").max(100, "Title must be 100 characters or fewer"),
+  description: z.string().trim().min(20, "Description must be at least 20 characters").max(2000, "Description must be 2000 characters or fewer"),
+  price: z.number({ error: "Enter a price" }).positive("Price must be greater than 0").max(10_000_000, "Price is too high"),
+  categoryId: z.string().min(1, "Choose a category"),
+  condition: z.enum(["new", "like-new", "used", "refurbished"]),
+  location: z.string().trim().min(2, "Location must be at least 2 characters").max(80, "Location must be 80 characters or fewer"),
+  images: z.array(z.string()).min(1, "Add at least one image").max(5, "You can add up to 5 images"),
+})
+export type ListingValues = z.infer<typeof listingSchema>
+
+export const categorySchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters").max(60),
+  description: z.string().trim().max(300).optional(),
+  image: z.string().optional(),
+  isActive: z.boolean(),
+})
+export type CategoryValues = z.infer<typeof categorySchema>
