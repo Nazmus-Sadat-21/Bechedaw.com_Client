@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -88,12 +89,12 @@ export function UserMenu() {
         <ChevronDown className="size-4 text-graphite-muted" aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="flex flex-col gap-0.5">
+        <DropdownMenuGroup><DropdownMenuLabel className="flex flex-col gap-0.5">
           <span className="text-sm font-semibold">{user?.name ?? "Account"}</span>
           <span className="font-mono text-xs font-normal text-graphite-muted">
             {user?.email ?? ""}
           </span>
-        </DropdownMenuLabel>
+        </DropdownMenuLabel></DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href={dashboardHref} />}>
           <LayoutDashboard aria-hidden="true" />
