@@ -112,7 +112,7 @@ export function UserMenu() {
           </DropdownMenuItem>
         ) : null}
         {role !== "admin" ? (
-          <DropdownMenuItem render={<Link href="/dashboard/user/profile" />}>
+          <DropdownMenuItem render={<Link href={`/dashboard/${role === "seller" ? "seller" : "user"}/profile`} />}>
             <Settings aria-hidden="true" />
             Profile Settings
           </DropdownMenuItem>
