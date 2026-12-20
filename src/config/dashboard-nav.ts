@@ -1,4 +1,5 @@
 import {
+  Bell,
   Heart,
   LayoutDashboard,
   ListChecks,
@@ -37,6 +38,7 @@ export const dashboardNav: Record<Role, NavItem[]> = {
     { label: "My Reviews", href: `${user}/reviews`, icon: Star },
     { label: "Wishlist", href: `${user}/wishlist`, icon: Heart },
     { label: "Payments", href: `${user}/payments`, icon: Wallet },
+    { label: "Notifications", href: `${user}/notifications`, icon: Bell },
     { label: "Become a Seller", href: `${user}/become-seller`, icon: Store },
     { label: "Profile", href: `${user}/profile`, icon: UserCircle },
   ],
@@ -47,6 +49,7 @@ export const dashboardNav: Record<Role, NavItem[]> = {
     { label: "My Sales", href: `${seller}/sales`, icon: ReceiptText },
     { label: "My Purchases", href: `${seller}/purchases`, icon: ShoppingBag },
     { label: "Payments", href: `${seller}/payments`, icon: Wallet },
+    { label: "Notifications", href: `${seller}/notifications`, icon: Bell },
     { label: "Profile", href: `${seller}/profile`, icon: UserCircle },
   ],
   admin: [
@@ -58,5 +61,6 @@ export const dashboardNav: Record<Role, NavItem[]> = {
     { label: "Orders", href: `${admin}/orders`, icon: Package },
     { label: "Transactions", href: `${admin}/transactions`, icon: Wallet },
     { label: "Reviews", href: `${admin}/reviews`, icon: Star },
+    { label: "Notifications", href: `${admin}/notifications`, icon: Bell },
   ],
 }
