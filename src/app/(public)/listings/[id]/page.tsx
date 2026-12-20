@@ -4,6 +4,7 @@ import { notFound } from "next/navigation"
 import { Eye, MapPin } from "lucide-react"
 
 import { BuyNowButton } from "@/components/listings/BuyNowButton"
+import { CheckoutNotice } from "@/components/listings/CheckoutNotice"
 import { Gallery } from "@/components/listings/Gallery"
 import { RelatedListings } from "@/components/listings/RelatedListings"
 import { WishlistButton } from "@/components/listings/WishlistButton"
@@ -24,7 +25,10 @@ import { formatDate } from "@/lib/format"
 import { serverGet } from "@/lib/server-api"
 import type { Listing, Review } from "@/types"
 
-type Props = { params: Promise<{ id: string }> }
+type Props = {
+  params: Promise<{ id: string }>
+  searchParams?: Promise<{ checkout?: string | string[] }>
+}
 
 async function loadListing(id: string) {
   const response = await serverGet<Listing>(`/listings/${encodeURIComponent(id)}`).catch(() => undefined)
@@ -48,8 +52,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function ListingDetailsPage({ params }: Props) {
+export default async function ListingDetailsPage({ params, searchParams }: Props) {
   const { id } = await params
+  const query = searchParams ? await searchParams : {}
+  const notice = Array.isArray(query.checkout) ? query.checkout[0] : query.checkout
   const listing = await loadListing(id)
 
   if (listing === undefined) throw new Error("Could not load this listing")
@@ -68,6 +74,7 @@ export default async function ListingDetailsPage({ params }: Props) {
 
   return (
     <main className="py-8">
+      <CheckoutNotice listingId={id} notice={notice} />
       <Container className="flex flex-col gap-8">
         <Breadcrumb>
           <BreadcrumbList>

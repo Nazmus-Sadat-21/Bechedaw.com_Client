@@ -2,7 +2,7 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { auth } from "@/lib/auth"
-import type { Role } from "@/types"
+import type { Role, SellerStatus } from "@/types"
 
 export async function getServerSession() {
   return auth.api.getSession({ headers: await headers() })
@@ -18,5 +18,19 @@ export async function requireRole(role: Role) {
   if (!session?.user) redirect("/login")
   if ((session.user as { isBanned?: boolean }).isBanned) redirect("/login?banned=1")
   if (userRole(session.user) !== role) redirect("/unauthorized")
+  return session
+}
+
+/** Buyer-capable routes: buyers and approved sellers only (UC-22, UC-23). */
+export async function requireBuyerSession() {
+  const session = await getServerSession()
+  if (!session?.user) redirect("/login")
+  if ((session.user as { isBanned?: boolean }).isBanned) redirect("/login?banned=1")
+
+  const role = userRole(session.user)
+  const sellerStatus = (session.user as { sellerStatus?: SellerStatus }).sellerStatus
+  if (role === "admin" || (role === "seller" && sellerStatus !== "approved")) {
+    redirect("/unauthorized")
+  }
   return session
 }

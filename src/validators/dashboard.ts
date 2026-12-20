@@ -12,6 +12,15 @@ export const profileSchema = z.object({
 })
 export type ProfileValues = z.infer<typeof profileSchema>
 
+export const shippingAddressSchema = z.object({
+  fullName: z.string().trim().min(2, "Enter the recipient's full name").max(60, "Name must be 60 characters or fewer"),
+  phone: z.string().trim().regex(phoneRegex, "Enter a valid Bangladeshi phone number"),
+  address: z.string().trim().min(5, "Enter a complete delivery address").max(200, "Address must be 200 characters or fewer"),
+  city: z.string().trim().min(2, "Enter a city").max(80, "City must be 80 characters or fewer"),
+  postalCode: z.string().trim().max(20, "Postal code is too long").optional(),
+})
+export type ShippingAddressValues = z.infer<typeof shippingAddressSchema>
+
 export const reviewSchema = z.object({
   rating: z.number().int().min(1, "Choose a rating").max(5),
   comment: z.string().trim().min(5, "Comment must be at least 5 characters").max(500, "Comment must be 500 characters or fewer"),

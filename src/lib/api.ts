@@ -79,3 +79,22 @@ export function apiError(
   }
   return fallback
 }
+
+export function apiErrorCode(error: unknown) {
+  if (axios.isAxiosError<{ code?: string }>(error)) {
+    return error.response?.data?.code
+  }
+  return undefined
+}
+
+export function apiFieldErrors(error: unknown) {
+  if (!axios.isAxiosError<{ errors?: Record<string, unknown> }>(error)) return undefined
+  const errors = error.response?.data?.errors
+  if (!errors) return undefined
+
+  const messages: Record<string, string> = {}
+  Object.entries(errors).forEach(([field, value]) => {
+    if (typeof value === "string") messages[field] = value
+  })
+  return Object.keys(messages).length > 0 ? messages : undefined
+}
