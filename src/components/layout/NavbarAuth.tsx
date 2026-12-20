@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 
+import { NotificationBell } from "@/components/notifications/NotificationBell"
 import { UserMenu } from "@/components/layout/UserMenu"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -16,7 +17,12 @@ export function NavbarAuth() {
   }
 
   if (isAuthenticated) {
-    return <UserMenu />
+    return (
+      <div className="flex items-center gap-1">
+        <NotificationBell />
+        <UserMenu />
+      </div>
+    )
   }
 
   return (

@@ -1,3 +1,5 @@
+import { formatDistanceToNow } from "date-fns"
+
 const currencyFormatter = new Intl.NumberFormat("en-BD", {
   maximumFractionDigits: 0,
 })
@@ -20,4 +22,10 @@ export function formatDate(value: string | Date) {
 
 export function shortOrderId(id: string) {
   return `#${id.slice(-8)}`
+}
+
+export function formatRelativeTime(value: string) {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return "—"
+  return formatDistanceToNow(date, { addSuffix: true })
 }

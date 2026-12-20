@@ -3,9 +3,10 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Bell, ChevronDown, LogOut, Store } from "lucide-react"
+import { ChevronDown, LogOut, Store } from "lucide-react"
 import { toast } from "sonner"
 
+import { NotificationBell } from "@/components/notifications/NotificationBell"
 import { Logo } from "@/components/shared/Logo"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -224,9 +225,7 @@ export function DashboardShell({
           <Separator orientation="vertical" className="mx-1 h-5" />
           <DashboardBreadcrumbs />
           <div className="ml-auto flex items-center gap-1">
-            <Button variant="ghost" size="icon" aria-label="Notifications" title="Notifications (coming soon)">
-              <Bell aria-hidden="true" />
-            </Button>
+            <NotificationBell />
             <ProfileMenu role={role} user={user} />
           </div>
         </header>
