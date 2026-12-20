@@ -4,7 +4,7 @@ import * as React from "react"
 import axios from "axios"
 import { Bot, RotateCcw, Send, Trash2 } from "lucide-react"
 
-import { ListingMiniCard } from "@/components/assistant/ListingMiniCard"
+import { ListingMiniCard, type AssistantListing } from "@/components/assistant/ListingMiniCard"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -18,13 +18,12 @@ import {
 } from "@/components/ui/sheet"
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
-import type { Listing } from "@/types"
 
 interface ChatMessage {
   id: string
   role: "user" | "assistant"
   content: string
-  listings?: Listing[]
+  listings?: AssistantListing[]
   error?: boolean
 }
 
@@ -90,9 +89,10 @@ export function AssistantWidget() {
         history: history
           .filter((m) => !m.error)
           .slice(-10)
-          .map(({ role, content }) => ({ role, content })),
+          .filter((m) => m.content.trim())
+          .map(({ role, content }) => ({ role, content: content.slice(0, 500) })),
       })
-      const body = (data?.data ?? data) as { reply?: string; listings?: Listing[] }
+      const body = (data?.data ?? data) as { reply?: string; listings?: AssistantListing[] }
       setMessages((prev) => [
         ...prev,
         {
@@ -193,7 +193,7 @@ export function AssistantWidget() {
                 <Bubble role={m.role} error={m.error}>
                   {m.content}
                 </Bubble>
-                {m.listings?.map((l) => <ListingMiniCard key={l._id} listing={l} />)}
+                {m.listings?.map((l) => <ListingMiniCard key={l.id} listing={l} />)}
                 {m.error && i === messages.length - 1 && !m.content.startsWith("Too many") && (
                   <Button variant="outline" size="sm" onClick={retry} className="self-start">
                     <RotateCcw aria-hidden="true" /> Retry

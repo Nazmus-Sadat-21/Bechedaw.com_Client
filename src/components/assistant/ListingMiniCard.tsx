@@ -4,14 +4,24 @@ import { MapPin } from "lucide-react"
 
 import { ConditionBadge } from "@/components/shared/ConditionBadge"
 import { PriceTag } from "@/components/shared/PriceTag"
-import type { Listing } from "@/types"
+import type { Condition } from "@/types"
 
-export function ListingMiniCard({ listing }: { listing: Listing }) {
-  const image = listing.images?.[0]
+export interface AssistantListing {
+  id: string
+  title: string
+  price: number
+  condition: Condition
+  location: string
+  category?: string | null
+  image?: string | null
+}
+
+export function ListingMiniCard({ listing }: { listing: AssistantListing }) {
+  const image = listing.image
 
   return (
     <Link
-      href={`/listings/${listing._id}`}
+      href={`/listings/${listing.id}`}
       className="flex gap-3 border border-bone-200 bg-bone p-2 transition-colors hover:border-graphite"
     >
       <div className="relative size-16 shrink-0 bg-bone-200">
