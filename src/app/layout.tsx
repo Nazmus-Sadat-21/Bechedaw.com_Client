@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Archivo, Inter, JetBrains_Mono } from "next/font/google"
 
+import { AssistantWidget } from "@/components/assistant/AssistantWidget"
 import { Providers } from "@/components/shared/Providers"
 
 import "./globals.css"
@@ -44,7 +45,10 @@ export default function RootLayout({
       className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body>
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <AssistantWidget />
+        </Providers>
       </body>
     </html>
   )
