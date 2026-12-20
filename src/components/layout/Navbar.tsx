@@ -20,7 +20,7 @@ export function Navbar() {
       <Container className="flex h-16 items-center gap-2 md:h-18 md:gap-4">
         <MobileNav />
         <Logo />
-        <nav aria-label="Main navigation" className="ml-6 hidden items-center gap-1 md:flex">
+        <nav aria-label="Main navigation" className="ml-4 hidden items-center gap-0.5 lg:flex xl:ml-6 xl:gap-1">
           {siteConfig.links.map((link) => {
             const active = pathname === link.href || pathname.startsWith(`${link.href}/`)
             return (
@@ -28,8 +28,8 @@ export function Navbar() {
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  "relative px-3 py-2 text-sm font-semibold text-graphite transition-colors hover:text-graphite",
-                  "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-ignition after:opacity-0 after:transition-opacity",
+                  "relative whitespace-nowrap px-2.5 py-2 text-sm font-semibold xl:px-3 text-graphite transition-colors hover:text-graphite",
+                  "after:absolute after:inset-x-2.5 xl:after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-ignition after:opacity-0 after:transition-opacity",
                   active && "after:opacity-100"
                 )}
               >
@@ -38,10 +38,10 @@ export function Navbar() {
             )
           })}
         </nav>
-        <div className="ml-auto hidden w-full max-w-64 lg:block">
+        <div className="ml-auto hidden w-64 shrink-0 xl:block">
           <SearchBar />
         </div>
-        <div className="ml-auto flex items-center gap-1 md:ml-2 lg:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-1 xl:ml-0">
           <ThemeToggle />
           <NavbarAuth />
         </div>

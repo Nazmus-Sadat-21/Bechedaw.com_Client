@@ -32,7 +32,7 @@ export function MobileNav() {
             variant="ghost"
             size="icon"
             aria-label="Open navigation menu"
-            className="md:hidden"
+            className="lg:hidden"
           />
         }
       >
