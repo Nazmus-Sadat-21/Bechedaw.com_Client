@@ -1,11 +1,23 @@
 import { z } from "zod"
 
-export const phoneRegex = /^(\+?88)?01[3-9]\d{8}$/
+const bdPhone = /^(\+?88)?01[3-9]\d{8}$/
+export const phoneRegex = bdPhone
+
+function normalizeBdPhone(value: string) {
+  const digits = value.replace(/[\s\-()]/g, "")
+  // Normalize +8801XXXXXXXXX / 8801XXXXXXXXX to 01XXXXXXXXX (common backend format)
+  if (/^(\+?88)01[3-9]\d{8}$/.test(digits)) return digits.replace(/^(\+?88)/, "")
+  return digits
+}
 
 export const profileSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters").max(60, "Name must be 60 characters or fewer"),
   image: z.string().optional(),
-  phone: z.string().trim().refine((v) => v === "" || phoneRegex.test(v), "Enter a valid Bangladeshi phone number"),
+  phone: z
+    .string()
+    .trim()
+    .transform(normalizeBdPhone)
+    .refine((v) => v === "" || bdPhone.test(v), "Enter a valid Bangladeshi phone number (e.g. 01XXXXXXXXX)"),
   address: z.string().trim().max(200, "Address is too long"),
   businessName: z.string().trim().max(80).optional(),
   businessDescription: z.string().trim().max(500).optional(),
@@ -14,10 +26,19 @@ export type ProfileValues = z.infer<typeof profileSchema>
 
 export const shippingAddressSchema = z.object({
   fullName: z.string().trim().min(2, "Enter the recipient's full name").max(60, "Name must be 60 characters or fewer"),
-  phone: z.string().trim().regex(phoneRegex, "Enter a valid Bangladeshi phone number"),
+  phone: z
+    .string()
+    .trim()
+    .transform(normalizeBdPhone)
+    .refine((v) => bdPhone.test(v), "Enter a valid Bangladeshi phone number (e.g. 01XXXXXXXXX)"),
   address: z.string().trim().min(5, "Enter a complete delivery address").max(200, "Address must be 200 characters or fewer"),
   city: z.string().trim().min(2, "Enter a city").max(80, "City must be 80 characters or fewer"),
-  postalCode: z.string().trim().max(20, "Postal code is too long").optional(),
+  postalCode: z
+    .string()
+    .trim()
+    .max(20, "Postal code is too long")
+    .transform((v) => (v === "" ? undefined : v))
+    .optional(),
 })
 export type ShippingAddressValues = z.infer<typeof shippingAddressSchema>
 

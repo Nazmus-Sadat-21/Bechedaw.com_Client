@@ -64,7 +64,7 @@ export function PaymentSuccessView({ orderId }: { orderId: string | null }) {
         <div className="mb-5 flex size-12 items-center justify-center rounded-full bg-success/10 text-success">
           <CheckCircle2 className="size-6" aria-hidden="true" />
         </div>
-        <p className="mono-label text-graphite-muted">UC-23 · Payment confirmed</p>
+        <p className="mono-label text-graphite-muted">UC-23 - Payment confirmed</p>
         <h1 className="mt-2 font-display text-3xl font-black tracking-[-0.03em] text-graphite md:text-4xl">
           Your order is confirmed.
         </h1>
@@ -122,7 +122,7 @@ export function PaymentSuccessView({ orderId }: { orderId: string | null }) {
       <div className="mx-auto mb-4 flex size-12 items-center justify-center rounded-full bg-ignition-100 text-graphite">
         {isProblem ? <CircleAlert className="size-6" aria-hidden="true" /> : <Spinner className="size-6" />}
       </div>
-      <p className="mono-label text-graphite-muted">UC-51 · Server verification</p>
+      <p className="mono-label text-graphite-muted">UC-51 - Server verification</p>
       <h1 className="mt-2 font-display text-2xl font-black tracking-[-0.03em] text-graphite md:text-3xl">
         {isProblem ? "Payment needs attention" : "Confirming your payment"}
       </h1>

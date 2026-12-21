@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import Image from "next/image"
@@ -79,12 +79,24 @@ export function CheckoutView({ listing, buyerId, buyerName }: CheckoutViewProps)
           if (field in values) setError(field as keyof ShippingAddressValues, { message })
         })
       }
-      if (apiErrorCode(error) === "ALREADY_PAID" && orderId) {
+
+      const code = apiErrorCode(error)
+
+      if (code === "ALREADY_PAID" && orderId) {
         toast.success("This order is already paid.")
         setRedirecting(true)
         router.replace(`/payment/success?orderId=${orderId}`)
         return
       }
+
+      // If the order was created but the checkout session failed, send the user to retry
+      // (the failure page handles retry/cancel) instead of leaving them stranded.
+      if (orderId) {
+        toast.error(apiError(error, "We couldn't start the payment session. You can retry from the next page."))
+        router.push(`/payment/failed?orderId=${orderId}`)
+        return
+      }
+
       toast.error(apiError(error))
     }
   }
@@ -111,7 +123,7 @@ export function CheckoutView({ listing, buyerId, buyerName }: CheckoutViewProps)
         </div>
 
         <div className="mb-8 flex flex-col gap-2">
-          <p className="mono-label text-graphite-muted">UC-22 / UC-23 · Secure checkout</p>
+          <p className="mono-label text-graphite-muted">UC-22 / UC-23 A� Secure checkout</p>
           <h1 className="font-display text-3xl font-black tracking-[-0.03em] text-graphite md:text-4xl">
             Where should we send it?
           </h1>

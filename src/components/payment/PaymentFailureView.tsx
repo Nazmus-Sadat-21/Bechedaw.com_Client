@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import Link from "next/link"
@@ -51,8 +51,17 @@ export function PaymentFailureView({ orderId, variant }: PaymentFailureViewProps
   const retry = useMutation({
     mutationFn: () => paymentService.createCheckoutSession(orderId as string),
     onSuccess: ({ data }) => {
+      const url = data?.url
+      if (typeof url !== "string" || !url) {
+        toast.error("Payment session did not return a checkout link. Please try again.")
+        return
+      }
+      if (!/^https:\/\//.test(url)) {
+        toast.error("Received an invalid checkout link. Please try again.")
+        return
+      }
       setRedirecting(true)
-      window.location.assign(data.url)
+      window.location.assign(url)
     },
     onError: (error) => {
       if (apiErrorCode(error) === "ALREADY_PAID" && orderId) {
@@ -102,12 +111,12 @@ export function PaymentFailureView({ orderId, variant }: PaymentFailureViewProps
   const canPay = order.status === "pending" && order.paymentStatus !== "paid"
   const copy = variant === "failed"
     ? {
-        label: "UC-23 · Payment failed",
+        label: "UC-23 - Payment failed",
         title: "Your payment didn't go through",
-        message: "Stripe declined the payment or the checkout session expired. No money has been taken for this order.",
+        message: "The payment could not be completed. No money has been taken for this order. You can retry the payment below.",
       }
     : {
-        label: "UC-23 · Checkout cancelled",
+        label: "UC-23 - Checkout cancelled",
         title: "You cancelled checkout",
         message: "The Stripe session was cancelled before payment. You can try again whenever you're ready.",
       }
