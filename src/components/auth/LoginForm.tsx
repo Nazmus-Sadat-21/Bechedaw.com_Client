@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import Link from "next/link"
@@ -35,7 +35,9 @@ const demoAccounts = [
   },
 ].filter((account) => account.email && account.password)
 
-const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true"
+const googleEnabled =
+  process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true" ||
+  process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "1"
 
 interface LoginFormProps {
   redirectTo?: string
@@ -44,6 +46,7 @@ interface LoginFormProps {
 
 export function LoginForm({ redirectTo, banned }: LoginFormProps) {
   const [formError, setFormError] = React.useState<string | null>(null)
+  const [socialLoading, setSocialLoading] = React.useState(false)
   const target = safeRedirect(redirectTo)
 
   const {
@@ -83,10 +86,26 @@ export function LoginForm({ redirectTo, banned }: LoginFormProps) {
   }
 
   async function handleGoogle() {
-    await authClient.signIn.social({
-      provider: "google",
-      callbackURL: target ?? "/dashboard",
-    })
+    setFormError(null)
+    setSocialLoading(true)
+    try {
+      const { error } = await authClient.signIn.social({
+        provider: "google",
+        callbackURL: target ?? "/dashboard",
+      })
+      if (error) {
+        setSocialLoading(false)
+        const message = error.message ?? "Could not continue with Google. Please try again."
+        setFormError(message)
+        toast.error(message)
+      }
+      // On success Better Auth redirects the browser; keep loading state.
+    } catch {
+      setSocialLoading(false)
+      const message = "Could not continue with Google. Please try again."
+      setFormError(message)
+      toast.error(message)
+    }
   }
 
   return (
@@ -140,7 +159,7 @@ export function LoginForm({ redirectTo, banned }: LoginFormProps) {
             />
             <FieldError errors={[errors.password]} />
           </Field>
-          <Button type="submit" size="lg" disabled={isSubmitting}>
+          <Button type="submit" size="lg" disabled={isSubmitting || socialLoading}>
             {isSubmitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {isSubmitting ? "Logging in..." : "Log in"}
           </Button>
@@ -154,9 +173,19 @@ export function LoginForm({ redirectTo, banned }: LoginFormProps) {
             or
             <span className="h-px flex-1 bg-border" />
           </div>
-          <Button type="button" variant="outline" size="lg" onClick={handleGoogle}>
-            <FaGoogle aria-hidden="true" />
-            Continue with Google
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={handleGoogle}
+            disabled={isSubmitting || socialLoading}
+          >
+            {socialLoading ? (
+              <Loader2 className="animate-spin" aria-hidden="true" />
+            ) : (
+              <FaGoogle aria-hidden="true" />
+            )}
+            {socialLoading ? "Connecting..." : "Continue with Google"}
           </Button>
         </>
       ) : null}

@@ -28,7 +28,9 @@ const roleOptions = [
   { value: "seller", title: "I want to Sell", hint: "List items after seller approval", icon: Store },
 ] as const
 
-const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true"
+const googleEnabled =
+  process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true" ||
+  process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "1"
 
 export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }) {
   const router = useRouter()
@@ -77,15 +79,25 @@ export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }
   }
 
   async function handleGoogle() {
+    setFormError(null)
     setSocialLoading(true)
     try {
-      await authClient.signIn.social({
+      const { error } = await authClient.signIn.social({
         provider: "google",
         callbackURL: "/dashboard",
       })
+      if (error) {
+        setSocialLoading(false)
+        const message = error.message ?? "Could not continue with Google. Please try again."
+        setFormError(message)
+        toast.error(message)
+      }
+      // On success Better Auth redirects the browser; keep loading state.
     } catch {
       setSocialLoading(false)
-      toast.error("Could not continue with Google. Please try again.")
+      const message = "Could not continue with Google. Please try again."
+      setFormError(message)
+      toast.error(message)
     }
   }
 
