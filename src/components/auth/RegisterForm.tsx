@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 import Link from "next/link"
@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, Loader2, ShoppingBag, Store, X } from "lucide-react"
 import { Controller, useForm, useWatch } from "react-hook-form"
+import { FaGoogle } from "react-icons/fa6"
 import { toast } from "sonner"
 
 import { ImageUploader } from "@/components/shared/ImageUploader"
@@ -27,38 +28,65 @@ const roleOptions = [
   { value: "seller", title: "I want to Sell", hint: "List items after seller approval", icon: Store },
 ] as const
 
+const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true"
+
 export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }) {
   const router = useRouter()
+  const [formError, setFormError] = React.useState<string | null>(null)
+  const [socialLoading, setSocialLoading] = React.useState(false)
+
   const form = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", password: "", image: "", role: defaultRole },
+    defaultValues: { name: "", email: "", password: "", confirmPassword: "", image: "", role: defaultRole },
   })
   const { register, handleSubmit, control, setError, formState } = form
   const { errors, isSubmitting } = formState
   const password = useWatch({ control, name: "password" })
+  const confirmPassword = useWatch({ control, name: "confirmPassword" })
 
   async function onSubmit(values: RegisterValues) {
-    const { error } = await authClient.signUp.email({
-      name: values.name,
-      email: values.email,
-      password: values.password,
-      image: values.image || undefined,
-      role: values.role,
-    })
+    setFormError(null)
+    try {
+      const { error } = await authClient.signUp.email({
+        name: values.name,
+        email: values.email,
+        password: values.password,
+        image: values.image || undefined,
+        role: values.role,
+      })
 
-    if (error) {
-      const message = error.message ?? "Could not create your account"
-      if (error.code === "USER_ALREADY_EXISTS" || /already exist/i.test(message)) {
-        setError("email", { message: "An account with this email already exists" })
-      } else {
-        toast.error(message)
+      if (error) {
+        const message = error.message ?? "Could not create your account"
+        if (error.code === "USER_ALREADY_EXISTS" || /already exist/i.test(message)) {
+          setError("email", { message: "An account with this email already exists" })
+        } else {
+          setFormError(message)
+          toast.error(message)
+        }
+        return
       }
-      return
-    }
 
-    toast.success("Account created. Welcome to Bechedaw!")
-    router.push(roleHome(values.role))
-    router.refresh()
+      toast.success("Account created. Welcome to Bechedaw!")
+      router.push(roleHome(values.role))
+      router.refresh()
+    } catch {
+      const message = "Network error. Check your connection and try again."
+      setFormError(message)
+      toast.error(message)
+    }
+  }
+
+  async function handleGoogle() {
+    setSocialLoading(true)
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+      })
+    } catch {
+      setSocialLoading(false)
+      toast.error("Could not continue with Google. Please try again.")
+    }
   }
 
   return (
@@ -74,6 +102,12 @@ export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }
           Create a free account to buy, sell and track your orders.
         </p>
       </header>
+
+      {formError ? (
+        <p role="alert" className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+          {formError}
+        </p>
+      ) : null}
 
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <FieldGroup>
@@ -155,6 +189,24 @@ export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }
                 )
               })}
             </ul>
+            <FieldError errors={[errors.password]} />
+          </Field>
+
+          <Field data-invalid={!!errors.confirmPassword}>
+            <FieldLabel htmlFor="confirmPassword">Confirm password</FieldLabel>
+            <PasswordInput
+              id="confirmPassword"
+              autoComplete="new-password"
+              aria-invalid={!!errors.confirmPassword}
+              {...register("confirmPassword")}
+            />
+            {confirmPassword && password === confirmPassword && !errors.confirmPassword ? (
+              <p className="flex items-center gap-2 text-xs text-graphite">
+                <Check className="size-3.5 text-success" aria-hidden="true" />
+                Passwords match
+              </p>
+            ) : null}
+            <FieldError errors={[errors.confirmPassword]} />
           </Field>
 
           <Field>
@@ -170,14 +222,42 @@ export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }
                 />
               )}
             />
+            <p className="text-xs text-graphite-muted">JPG, PNG or WebP, up to 5 MB.</p>
           </Field>
 
-          <Button type="submit" size="lg" disabled={isSubmitting}>
+          <Button type="submit" size="lg" disabled={isSubmitting || socialLoading}>
             {isSubmitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {isSubmitting ? "Creating account..." : "Create account"}
           </Button>
         </FieldGroup>
       </form>
+
+      {googleEnabled ? (
+        <>
+          <div className="flex items-center gap-3 text-xs text-graphite-muted" aria-hidden="true">
+            <span className="h-px flex-1 bg-border" />
+            or
+            <span className="h-px flex-1 bg-border" />
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={handleGoogle}
+            disabled={isSubmitting || socialLoading}
+          >
+            {socialLoading ? (
+              <Loader2 className="animate-spin" aria-hidden="true" />
+            ) : (
+              <FaGoogle aria-hidden="true" />
+            )}
+            {socialLoading ? "Connecting..." : "Continue with Google"}
+          </Button>
+          <p className="text-center text-xs text-graphite-muted">
+            Google sign-up creates a buyer account. You can apply to sell after signing in.
+          </p>
+        </>
+      ) : null}
 
       <p className="text-center text-sm text-graphite-muted">
         Already have an account?{" "}

@@ -1,4 +1,4 @@
-"use client"
+﻿"use client"
 
 import * as React from "react"
 /* eslint-disable @next/next/no-img-element */
@@ -49,7 +49,9 @@ export function ImageUploader({
       const urls = await Promise.all(files.map(uploadImage))
       onChange(multiple ? [...value, ...urls] : urls.slice(0, 1))
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Image upload failed")
+      const message = error instanceof Error ? error.message : "Image upload failed"
+      console.error("Image upload failed:", error)
+      toast.error(message)
     } finally {
       setUploading(false)
     }
