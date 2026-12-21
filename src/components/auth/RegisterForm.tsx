@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 
 import * as React from "react"
 import Link from "next/link"
@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, Loader2, ShoppingBag, Store, X } from "lucide-react"
 import { Controller, useForm, useWatch } from "react-hook-form"
-import { FaGoogle } from "react-icons/fa6"
 import { toast } from "sonner"
 
+import { GoogleAuthButton, describeOAuthError } from "@/components/auth/GoogleAuthButton"
 import { ImageUploader } from "@/components/shared/ImageUploader"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -28,13 +28,16 @@ const roleOptions = [
   { value: "seller", title: "I want to Sell", hint: "List items after seller approval", icon: Store },
 ] as const
 
-const googleEnabled =
-  process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true" ||
-  process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "1"
+interface RegisterFormProps {
+  defaultRole: "user" | "seller"
+  googleEnabled?: boolean
+  /** Error code Better Auth appended after a failed Google sign-up. */
+  oauthError?: string
+}
 
-export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }) {
+export function RegisterForm({ defaultRole, googleEnabled, oauthError }: RegisterFormProps) {
   const router = useRouter()
-  const [formError, setFormError] = React.useState<string | null>(null)
+  const [formError, setFormError] = React.useState<string | null>(() => describeOAuthError(oauthError))
   const [socialLoading, setSocialLoading] = React.useState(false)
 
   const form = useForm<RegisterValues>({
@@ -45,6 +48,7 @@ export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }
   const { errors, isSubmitting } = formState
   const password = useWatch({ control, name: "password" })
   const confirmPassword = useWatch({ control, name: "confirmPassword" })
+  const selectedRole = useWatch({ control, name: "role" })
 
   async function onSubmit(values: RegisterValues) {
     setFormError(null)
@@ -73,29 +77,6 @@ export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }
       router.refresh()
     } catch {
       const message = "Network error. Check your connection and try again."
-      setFormError(message)
-      toast.error(message)
-    }
-  }
-
-  async function handleGoogle() {
-    setFormError(null)
-    setSocialLoading(true)
-    try {
-      const { error } = await authClient.signIn.social({
-        provider: "google",
-        callbackURL: "/dashboard",
-      })
-      if (error) {
-        setSocialLoading(false)
-        const message = error.message ?? "Could not continue with Google. Please try again."
-        setFormError(message)
-        toast.error(message)
-      }
-      // On success Better Auth redirects the browser; keep loading state.
-    } catch {
-      setSocialLoading(false)
-      const message = "Could not continue with Google. Please try again."
       setFormError(message)
       toast.error(message)
     }
@@ -251,22 +232,24 @@ export function RegisterForm({ defaultRole }: { defaultRole: "user" | "seller" }
             or
             <span className="h-px flex-1 bg-border" />
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            onClick={handleGoogle}
-            disabled={isSubmitting || socialLoading}
-          >
-            {socialLoading ? (
-              <Loader2 className="animate-spin" aria-hidden="true" />
-            ) : (
-              <FaGoogle aria-hidden="true" />
-            )}
-            {socialLoading ? "Connecting..." : "Continue with Google"}
-          </Button>
+          <GoogleAuthButton
+            label="Create account with Google"
+            callbackURL="/dashboard"
+            newUserCallbackURL="/dashboard"
+            errorCallbackURL={`/register?role=${selectedRole}`}
+            signupRole={selectedRole}
+            disabled={isSubmitting}
+            onLoadingChange={(loading) => {
+              if (loading) setFormError(null)
+              setSocialLoading(loading)
+            }}
+            onError={setFormError}
+          />
           <p className="text-center text-xs text-graphite-muted">
-            Google sign-up creates a buyer account. You can apply to sell after signing in.
+            {selectedRole === "seller"
+              ? "Your Google account will be created as a seller, pending admin approval."
+              : "Your Google account will be created as a buyer."}{" "}
+            If you already have an account, Google logs you into it.
           </p>
         </>
       ) : null}

@@ -1,15 +1,15 @@
-﻿"use client"
+"use client"
 
 import * as React from "react"
 import Link from "next/link"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, ShieldAlert } from "lucide-react"
 import { useForm } from "react-hook-form"
-import { FaGoogle } from "react-icons/fa6"
 import { toast } from "sonner"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { GoogleAuthButton, describeOAuthError } from "@/components/auth/GoogleAuthButton"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { PasswordInput } from "@/components/auth/PasswordInput"
 import { Input } from "@/components/ui/input"
@@ -35,17 +35,16 @@ const demoAccounts = [
   },
 ].filter((account) => account.email && account.password)
 
-const googleEnabled =
-  process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true" ||
-  process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "1"
-
 interface LoginFormProps {
   redirectTo?: string
   banned?: boolean
+  googleEnabled?: boolean
+  /** Error code Better Auth appended after a failed Google sign-in. */
+  oauthError?: string
 }
 
-export function LoginForm({ redirectTo, banned }: LoginFormProps) {
-  const [formError, setFormError] = React.useState<string | null>(null)
+export function LoginForm({ redirectTo, banned, googleEnabled, oauthError }: LoginFormProps) {
+  const [formError, setFormError] = React.useState<string | null>(() => describeOAuthError(oauthError))
   const [socialLoading, setSocialLoading] = React.useState(false)
   const target = safeRedirect(redirectTo)
 
@@ -82,29 +81,6 @@ export function LoginForm({ redirectTo, banned }: LoginFormProps) {
       window.location.assign(target ?? roleHome(role))
     } catch {
       setFormError("Network error. Check your connection and try again.")
-    }
-  }
-
-  async function handleGoogle() {
-    setFormError(null)
-    setSocialLoading(true)
-    try {
-      const { error } = await authClient.signIn.social({
-        provider: "google",
-        callbackURL: target ?? "/dashboard",
-      })
-      if (error) {
-        setSocialLoading(false)
-        const message = error.message ?? "Could not continue with Google. Please try again."
-        setFormError(message)
-        toast.error(message)
-      }
-      // On success Better Auth redirects the browser; keep loading state.
-    } catch {
-      setSocialLoading(false)
-      const message = "Could not continue with Google. Please try again."
-      setFormError(message)
-      toast.error(message)
     }
   }
 
@@ -173,20 +149,17 @@ export function LoginForm({ redirectTo, banned }: LoginFormProps) {
             or
             <span className="h-px flex-1 bg-border" />
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            onClick={handleGoogle}
-            disabled={isSubmitting || socialLoading}
-          >
-            {socialLoading ? (
-              <Loader2 className="animate-spin" aria-hidden="true" />
-            ) : (
-              <FaGoogle aria-hidden="true" />
-            )}
-            {socialLoading ? "Connecting..." : "Continue with Google"}
-          </Button>
+          <GoogleAuthButton
+            label="Log in with Google"
+            callbackURL={target ?? "/dashboard"}
+            errorCallbackURL="/login"
+            disabled={isSubmitting}
+            onLoadingChange={(loading) => {
+              if (loading) setFormError(null)
+              setSocialLoading(loading)
+            }}
+            onError={setFormError}
+          />
         </>
       ) : null}
 

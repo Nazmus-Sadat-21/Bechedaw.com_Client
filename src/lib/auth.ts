@@ -3,7 +3,7 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb"
 import { hashPassword } from "better-auth/crypto"
 import { nextCookies } from "better-auth/next-js"
 import { jwt } from "better-auth/plugins"
-import { APIError } from "better-auth/api"
+import { APIError, getOAuthState } from "better-auth/api"
 import { MongoClient, ObjectId } from "mongodb"
 
 const mongoUri = process.env.MONGODB_URI ?? "mongodb://localhost:27017"
@@ -21,6 +21,26 @@ function validatePassword(password: string) {
     throw new Error("Password must be at least 6 characters with uppercase and lowercase letters")
   }
   return password
+}
+
+export function isGoogleConfigured() {
+  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET)
+}
+
+/**
+ * During a Google sign-up the register page passes the chosen role through the OAuth
+ * flow as `additionalData.signupRole`. It is client-supplied, so only "user" or "seller"
+ * is accepted, and a seller still starts as "pending" like an email sign-up.
+ */
+async function oauthSignupRole(): Promise<"user" | "seller" | null> {
+  try {
+    const state = await getOAuthState<{ signupRole?: unknown }>()
+    const role = state?.signupRole
+    return role === "seller" || role === "user" ? role : null
+  } catch {
+    // Not inside an OAuth request (e.g. email sign-up).
+    return null
+  }
 }
 
 export const auth = betterAuth({
@@ -47,20 +67,29 @@ export const auth = betterAuth({
       hash: async (password) => hashPassword(validatePassword(password)),
     },
   },
-  socialProviders: process.env.GOOGLE_CLIENT_ID
+  socialProviders: isGoogleConfigured()
     ? {
         google: {
-          clientId: process.env.GOOGLE_CLIENT_ID,
-          clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+          clientId: process.env.GOOGLE_CLIENT_ID as string,
+          clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+          // Always let the user pick which Google account to use.
+          prompt: "select_account",
         },
       }
     : undefined,
+  account: {
+    accountLinking: {
+      enabled: true,
+      // Google verifies emails, so an existing email/password account can be linked on first Google login.
+      trustedProviders: ["google"],
+    },
+  },
   databaseHooks: {
     user: {
       create: {
         before: async (user) => {
           const fields = user as AdditionalUserFields
-          const wantsSeller = fields.role === "seller"
+          const wantsSeller = fields.role === "seller" || (await oauthSignupRole()) === "seller"
 
           return {
             data: {
