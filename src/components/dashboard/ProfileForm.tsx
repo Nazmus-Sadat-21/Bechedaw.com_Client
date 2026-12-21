@@ -60,7 +60,8 @@ export function ProfileForm({ business = false }: { business?: boolean }) {
     onSuccess: async () => {
       toast.success("Profile updated")
       queryClient.invalidateQueries({ queryKey: ["users", "me"] })
-      await authClient.getSession({ query: { disableCookieCache: true } })
+      // Tell every useSession() consumer (navbar avatar, menus) to refetch the updated user.
+      authClient.$store.notify("$sessionSignal")
       router.refresh()
     },
     onError: (e) => toast.error(apiError(e)),
