@@ -1,12 +1,14 @@
+import { cache } from "react"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 
 import { auth } from "@/lib/auth"
 import type { Role, SellerStatus } from "@/types"
 
-export async function getServerSession() {
+/** Deduplicated per request so nested layouts share one session lookup. */
+export const getServerSession = cache(async () => {
   return auth.api.getSession({ headers: await headers() })
-}
+})
 
 export function userRole(user: object): Role {
   return ((user as { role?: Role }).role ?? "user") as Role

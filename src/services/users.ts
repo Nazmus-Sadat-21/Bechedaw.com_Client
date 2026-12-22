@@ -1,6 +1,7 @@
-import type { ApiResponse, User, UserStats } from "@/types"
+import type { ApiResponse, User } from "@/types"
 
 import { api, result } from "@/services/http"
+import { toUserStats, type RawUserStats } from "@/services/stats"
 
 export type ProfileUpdate = Partial<
   Pick<
@@ -16,5 +17,8 @@ export const userService = {
     result<User>(api.patch<ApiResponse<User>>("/users/me", payload)),
 
   getMyStats: () =>
-    result<UserStats>(api.get<ApiResponse<UserStats>>("/users/me/stats")),
+    result<RawUserStats>(api.get<ApiResponse<RawUserStats>>("/users/me/stats")).then((response) => ({
+      ...response,
+      data: toUserStats(response.data),
+    })),
 }

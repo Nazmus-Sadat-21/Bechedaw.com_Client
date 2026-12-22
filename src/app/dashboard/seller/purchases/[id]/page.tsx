@@ -1,4 +1,8 @@
+import type { Metadata } from "next"
+
 import { OrderDetailView } from "@/components/orders/OrderDetailView"
+
+export const metadata: Metadata = { title: "Purchase Details" }
 
 export default async function SellerPurchaseDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

@@ -1,5 +1,9 @@
+import type { Metadata } from "next"
+
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader"
 import { SellerOverview } from "@/components/seller/SellerOverview"
+
+export const metadata: Metadata = { title: "Overview" }
 
 export default function SellerDashboardPage() {
   return (

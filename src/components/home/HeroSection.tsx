@@ -78,7 +78,7 @@ export function HeroSection() {
                 src={img("photo-1523275335684-37898b6baf30", 700)}
                 alt="Wrist watch on a table"
                 fill
-                priority
+                preload
                 sizes="(min-width: 1024px) 25vw, 55vw"
                 className="object-cover"
               />

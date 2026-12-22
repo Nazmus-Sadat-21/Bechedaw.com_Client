@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils"
 
 interface SectionHeadingProps extends Omit<React.ComponentProps<"div">, "title"> {
   eyebrow?: string
+  /** Use "h1" when this is the page's main heading; the size stays the same. */
+  as?: "h1" | "h2"
   title: React.ReactNode
   description?: string
   align?: "left" | "center"
@@ -11,6 +13,7 @@ interface SectionHeadingProps extends Omit<React.ComponentProps<"div">, "title">
 }
 
 export function SectionHeading({
+  as: Heading = "h2",
   eyebrow,
   title,
   description,
@@ -40,7 +43,7 @@ export function SectionHeading({
             {eyebrow}
           </div>
         ) : null}
-        <h2>{title}</h2>
+        <Heading className="text-3xl leading-tight md:text-4xl lg:text-4xl">{title}</Heading>
         {description ? (
           <p className="mt-3 text-sm leading-relaxed text-graphite-muted md:text-base">
             {description}

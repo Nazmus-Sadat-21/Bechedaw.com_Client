@@ -13,7 +13,7 @@ export default function CategoriesPage() {
   return (
     <main className="py-10">
       <Container className="flex flex-col gap-8">
-        <SectionHeading eyebrow="Categories" title="Shop by category" description="Pick a category to see its listings." />
+        <SectionHeading as="h1" eyebrow="Categories" title="Shop by category" description="Pick a category to see its listings." />
         <CategoryGrid />
       </Container>
     </main>

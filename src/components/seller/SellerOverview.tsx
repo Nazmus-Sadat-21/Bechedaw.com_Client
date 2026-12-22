@@ -1,21 +1,23 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
 import { ListChecks, Package, Truck, Wallet } from "lucide-react"
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis } from "recharts"
 
-import { ChartCard } from "@/components/dashboard/ChartCard"
+import { ChartsFallback } from "@/components/dashboard/ChartsFallback"
 import { DataTable } from "@/components/dashboard/DataTable"
 import { StatCard } from "@/components/dashboard/StatCard"
 import { salesColumns } from "@/components/seller/SalesTable"
 import { ErrorState } from "@/components/shared/ErrorState"
 import { buttonVariants } from "@/components/ui/button"
-import { ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { formatCurrency } from "@/lib/format"
 import { sellerService } from "@/services/seller"
 
-const palette = ["var(--ignition)", "var(--graphite-600)", "var(--bone-300)", "var(--ignition-600)", "var(--graphite-muted)"]
+const SellerCharts = dynamic(() => import("@/components/dashboard/charts/SellerCharts"), {
+  ssr: false,
+  loading: () => <ChartsFallback count={2} />,
+})
 
 export function SellerOverview() {
   const { data, isPending, isError, refetch } = useQuery({
@@ -24,9 +26,8 @@ export function SellerOverview() {
   })
   if (isError) return <ErrorState onRetry={() => refetch()} />
 
-  const counts = data?.listingCounts ?? ({} as Record<string, number>)
+  const counts = data?.listingCounts ?? { approved: 0, pending: 0, sold: 0 }
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0)
-  const pie = Object.entries(counts).map(([name, value], i) => ({ name, value, fill: palette[i % palette.length] }))
 
   return (
     <div className="flex flex-col gap-6">
@@ -34,7 +35,7 @@ export function SellerOverview() {
         <StatCard
           label="Total listings"
           value={total}
-          hint={`${counts.active ?? counts.approved ?? 0} active · ${counts.pending ?? 0} pending · ${counts.sold ?? 0} sold`}
+          hint={`${counts.approved} active · ${counts.pending} pending · ${counts.sold} sold`}
           icon={<ListChecks className="size-4" />}
           loading={isPending}
         />
@@ -43,35 +44,7 @@ export function SellerOverview() {
         <StatCard label="Pending shipments" value={data?.pendingShipments ?? 0} icon={<Truck className="size-4" />} loading={isPending} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <ChartCard
-          title="Monthly revenue"
-          config={{ amount: { label: "Revenue", color: "var(--ignition)" } }}
-          loading={isPending}
-          empty={(data?.monthlyRevenue.length ?? 0) === 0}
-        >
-          <BarChart data={data?.monthlyRevenue}>
-            <CartesianGrid vertical={false} />
-            <XAxis dataKey="month" tickLine={false} axisLine={false} />
-            <ChartTooltip content={<ChartTooltipContent />} />
-            <Bar dataKey="amount" fill="var(--color-amount)" radius={4} />
-          </BarChart>
-        </ChartCard>
-        <ChartCard
-          title="Listing status"
-          config={Object.fromEntries(pie.map((p) => [p.name, { label: p.name, color: p.fill }]))}
-          loading={isPending}
-          empty={total === 0}
-        >
-          <PieChart>
-            <ChartTooltip content={<ChartTooltipContent nameKey="name" />} />
-            <Pie data={pie} dataKey="value" nameKey="name" innerRadius={45} outerRadius={80}>
-              {pie.map((p) => <Cell key={p.name} fill={p.fill} />)}
-            </Pie>
-            <ChartLegend content={<ChartLegendContent nameKey="name" />} />
-          </PieChart>
-        </ChartCard>
-      </div>
+      {isPending ? <ChartsFallback count={2} /> : <SellerCharts data={data} loading={isPending} />}
 
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between">

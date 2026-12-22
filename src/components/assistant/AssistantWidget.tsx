@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import axios from "axios"
-import { Bot, RotateCcw, Send, Trash2 } from "lucide-react"
+import { RotateCcw, Send, Trash2 } from "lucide-react"
 
 import { ListingMiniCard, type AssistantListing } from "@/components/assistant/ListingMiniCard"
 import { Button } from "@/components/ui/button"
@@ -14,7 +14,6 @@ import {
   SheetDescription,
   SheetHeader,
   SheetTitle,
-  SheetTrigger,
 } from "@/components/ui/sheet"
 import { api } from "@/lib/api"
 import { cn } from "@/lib/utils"
@@ -55,8 +54,16 @@ function errorText(error: unknown) {
   return "Something went wrong reaching the assistant."
 }
 
-export function AssistantWidget() {
-  const [open, setOpen] = React.useState(false)
+export function AssistantWidget({
+  open,
+  onOpenChange,
+}: {
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}) {
+  const [internalOpen, setInternalOpen] = React.useState(false)
+  const isOpen = open ?? internalOpen
+  const setOpen = onOpenChange ?? setInternalOpen
   const [messages, setMessages] = React.useState<ChatMessage[]>([])
   const [input, setInput] = React.useState("")
   const [loading, setLoading] = React.useState(false)
@@ -138,18 +145,7 @@ export function AssistantWidget() {
   }
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger
-        render={
-          <Button
-            size="icon-lg"
-            aria-label="Open Bechedaw Assistant"
-            className="fixed right-4 bottom-4 z-40 size-14 rounded-full bg-ignition text-white shadow-lg hover:bg-ignition/90"
-          />
-        }
-      >
-        <Bot className="size-6" aria-hidden="true" />
-      </SheetTrigger>
+    <Sheet open={isOpen} onOpenChange={setOpen}>
       <SheetContent side="right" className="w-full gap-0 sm:max-w-105">
         <SheetHeader className="border-b border-bone-200">
           <SheetTitle className="flex items-center gap-2 pr-10">

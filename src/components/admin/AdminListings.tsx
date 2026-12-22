@@ -30,7 +30,13 @@ function RejectDialog({ listing, onClose }: { listing: Listing | null; onClose: 
           <DialogTitle>Reject listing</DialogTitle>
           <DialogDescription>{listing?.title}</DialogDescription>
         </DialogHeader>
-        <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} placeholder="Reason for the seller (optional)" />
+        <Textarea
+          aria-label="Reason for the seller"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          rows={3}
+          placeholder="Reason for the seller (optional)"
+        />
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           <Button

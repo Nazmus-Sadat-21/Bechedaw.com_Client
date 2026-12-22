@@ -16,6 +16,7 @@ export default function ListingsPage() {
     <main className="py-10">
       <Container className="flex flex-col gap-8">
         <SectionHeading
+          as="h1"
           eyebrow="Marketplace"
           title="Browse Listings"
           description="Search, filter and sort everything on Bechedaw."

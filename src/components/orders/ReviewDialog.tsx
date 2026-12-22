@@ -69,7 +69,13 @@ export function ReviewDialog({ orderId, open, onOpenChange }: { orderId: string;
               </button>
             ))}
           </div>
-          <Textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Write your review (5–500 characters)" rows={4} />
+          <Textarea
+            aria-label="Your review"
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            placeholder="Write your review (5–500 characters)"
+            rows={4}
+          />
           {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
         </div>
         <DialogFooter>

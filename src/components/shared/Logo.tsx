@@ -7,6 +7,8 @@ interface LogoProps {
   href?: string | null
   showDomain?: boolean
   compact?: boolean
+  /** Drops ".com" below 400px so tight bars such as the navbar do not overflow. */
+  shrinkOnMobile?: boolean
   /** "light" is for always-dark surfaces such as the footer. */
   tone?: "default" | "light"
 }
@@ -16,6 +18,7 @@ export function Logo({
   href = "/",
   showDomain = true,
   compact = false,
+  shrinkOnMobile = false,
   tone = "default",
 }: LogoProps) {
   const mark = (
@@ -49,7 +52,14 @@ export function Logo({
       >
         bechedaw
         {showDomain ? (
-          <span className={tone === "light" ? "text-paper/60" : "text-graphite/60"}>.com</span>
+          <span
+            className={cn(
+              tone === "light" ? "text-paper/60" : "text-graphite/60",
+              shrinkOnMobile && "max-[400px]:hidden"
+            )}
+          >
+            .com
+          </span>
         ) : null}
       </span>
     </span>

@@ -205,8 +205,8 @@ export function ListingBrowser({ categoryId }: ListingBrowserProps) {
           <div
             className={`grid gap-4 transition-opacity sm:grid-cols-2 xl:grid-cols-3 ${listingsQuery.isPlaceholderData ? "opacity-60" : ""}`}
           >
-            {listings.map((listing) => (
-              <ListingCard key={listing._id} listing={listing} />
+            {listings.map((listing, index) => (
+              <ListingCard key={listing._id} listing={listing} eager={index < 3} />
             ))}
           </div>
         )}

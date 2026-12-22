@@ -20,7 +20,7 @@ export function Gallery({ images, title }: { images: string[]; title: string }) 
           src={current}
           alt={`${title} - image ${active + 1}`}
           fill
-          priority
+          preload
           sizes="(min-width: 1024px) 50vw, 100vw"
           className="object-cover"
         />

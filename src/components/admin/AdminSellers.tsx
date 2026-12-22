@@ -61,7 +61,13 @@ function ReviewDialog({ seller, onClose }: { seller: User | null; onClose: () =>
               </a>
             ) : null}
             {application.status === "pending" ? (
-              <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Note to the applicant (optional)" rows={3} />
+              <Textarea
+                aria-label="Note to the applicant"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Note to the applicant (optional)"
+                rows={3}
+              />
             ) : application.reviewNote ? (
               <p><span className="font-semibold">Note:</span> {application.reviewNote}</p>
             ) : null}

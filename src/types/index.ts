@@ -193,12 +193,11 @@ export interface UserStats {
 }
 
 export interface SellerStats {
-  listingCounts: Record<ListingStatus, number>
+  listingCounts: Record<"approved" | "pending" | "sold", number>
   ordersReceived: number
   revenue: number
   pendingShipments: number
   monthlyRevenue: { month: string; amount: number }[]
-  monthlyOrders: { month: string; count: number }[]
   recentOrders: Order[]
 }
 
@@ -206,6 +205,8 @@ export interface AdminStats {
   totals: {
     users: number
     sellers: number
+    sellersPending: number
+    sellersApproved: number
     listings: number
     orders: number
     revenue: number
@@ -214,7 +215,6 @@ export interface AdminStats {
   monthlyOrderTrend: { month: string; count: number }[]
   listingStatusDistribution: Record<string, number>
   popularCategories: { name: string; count: number }[]
-  applicationCounts: Record<ApplicationStatus, number>
   applicationApprovalTrend: { month: string; count: number }[]
 }
 

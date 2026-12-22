@@ -2,12 +2,23 @@ import axios from "axios"
 
 import { authClient } from "@/lib/auth-client"
 
+declare module "axios" {
+  interface AxiosRequestConfig {
+    /** Public endpoint: send immediately instead of waiting for an auth token. */
+    skipAuth?: boolean
+  }
+}
+
 interface TokenCache {
   token: string
   exp: number
 }
 
 let cache: TokenCache | null = null
+// Shared by parallel requests so a page load asks for one token, not one per query.
+let pending: Promise<string | null> | null = null
+// Bumped by clearTokenCache() so a request already in flight cannot refill the cache.
+let generation = 0
 
 function decodeExpiration(token: string) {
   try {
@@ -23,18 +34,32 @@ function decodeExpiration(token: string) {
 
 async function getToken() {
   if (cache && cache.exp - 60_000 > Date.now()) return cache.token
+  if (pending) return pending
 
-  const { data, error } = await authClient.$fetch<{ token: string }>("/token", {
-    method: "GET",
-  })
-  if (error || !data?.token) return null
+  const startedAt = generation
+  const request = (async () => {
+    const { data, error } = await authClient.$fetch<{ token: string }>("/token", {
+      method: "GET",
+    })
+    if (error || !data?.token) return null
+    if (startedAt === generation) {
+      cache = { token: data.token, exp: decodeExpiration(data.token) }
+    }
+    return data.token
+  })()
+  pending = request
 
-  cache = { token: data.token, exp: decodeExpiration(data.token) }
-  return cache.token
+  try {
+    return await request
+  } finally {
+    if (pending === request) pending = null
+  }
 }
 
 export function clearTokenCache() {
   cache = null
+  pending = null
+  generation += 1
 }
 
 export const api = axios.create({
@@ -43,6 +68,7 @@ export const api = axios.create({
 })
 
 api.interceptors.request.use(async (config) => {
+  if (config.skipAuth) return config
   const token = await getToken()
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config

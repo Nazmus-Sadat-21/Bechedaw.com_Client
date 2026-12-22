@@ -78,7 +78,7 @@ function AppSidebar({ role }: { role: Role }) {
   return (
     <Sidebar>
       <SidebarHeader className="px-4 py-4">
-        <Logo />
+        <Logo tone="light" />
         <p className="mono-label text-paper/60">{roleLabel[role]} dashboard</p>
       </SidebarHeader>
       <SidebarContent>
@@ -97,7 +97,7 @@ function AppSidebar({ role }: { role: Role }) {
                       render={<Link href={item.href} />}
                       className={
                         active
-                          ? "border-l-2 border-ignition bg-white/10 font-semibold"
+                          ? "border-l-2 border-ignition bg-paper/10 font-semibold"
                           : "border-l-2 border-transparent"
                       }
                     >

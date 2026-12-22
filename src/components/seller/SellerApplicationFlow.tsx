@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Clock, XCircle } from "lucide-react"
@@ -68,6 +69,7 @@ function ApplicationForm({ onDone }: { onDone: () => void }) {
 
 /** Shared by Become a Seller and the seller status gate. */
 export function SellerApplicationFlow() {
+  const router = useRouter()
   const queryClient = useQueryClient()
   const [reapply, setReapply] = React.useState(false)
   const { data: application, isPending, isError, refetch } = useQuery({
@@ -78,9 +80,10 @@ export function SellerApplicationFlow() {
   React.useEffect(() => {
     if (application?.status !== "approved") return
     authClient.getSession({ query: { disableCookieCache: true } }).finally(() => {
-      window.location.href = "/dashboard/seller"
+      router.refresh()
+      router.replace("/dashboard/seller")
     })
-  }, [application?.status])
+  }, [application?.status, router])
 
   if (isPending) return <Skeleton className="h-72 max-w-2xl rounded-xl" />
   if (isError) return <ErrorState onRetry={() => refetch()} />

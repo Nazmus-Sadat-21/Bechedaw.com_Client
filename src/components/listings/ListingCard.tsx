@@ -9,7 +9,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import type { Listing } from "@/types"
 
-export function ListingCard({ listing }: { listing: Listing }) {
+export function ListingCard({ listing, eager = false }: { listing: Listing; eager?: boolean }) {
   const image = listing.images?.[0]
 
   return (
@@ -20,6 +20,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
             src={image}
             alt={listing.title}
             fill
+            loading={eager ? "eager" : "lazy"}
             sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 50vw"
             className="object-cover"
           />

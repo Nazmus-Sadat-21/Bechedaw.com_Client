@@ -8,7 +8,10 @@
 | **Live URL** | `<ADD_AFTER_DEPLOY>` |
 | **Server repo** | `https://github.com/Nazmus-Sadat-21/Bechedaw.com_Server.git` |
 | **Client repo** | `https://github.com/Nazmus-Sadat-21/Bechedaw.com_Client.git` |
+| **Stack** | Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui · Better Auth |
 | **Companion doc** | `USECASE.md` (use cases, RBAC matrix, state machines, business rules). Read it before coding. |
+
+> **Run commands:** `npm run dev` (Turbopack, default) · `npm run dev:webpack` (fallback on low-RAM machines) · `npm run typecheck` · `npm run lint` · `npm run build` · `npm run start`.
 
 ---
 
@@ -217,11 +220,11 @@ Signature motif (borrowed from the reference): big bold numerals + small mono ca
 
 ## 5. Environment variables
 
-Create `.env.example` (commit it) and `.env.local` (never commit).
+Create `.env.example` (commit it) and `.env.local` / `.env` (never commit).
 
 ```env
 # ---- Public (exposed to browser) ----
-NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_APP_URL=http://localhost:3000   # also used for metadataBase and Open Graph URL
 NEXT_PUBLIC_API_URL=http://localhost:5000/api
 NEXT_PUBLIC_IMGBB_API_KEY=
 
@@ -232,18 +235,18 @@ NEXT_PUBLIC_DEMO_SELLER_EMAIL=
 NEXT_PUBLIC_DEMO_SELLER_PASSWORD=
 NEXT_PUBLIC_DEMO_USER_EMAIL=
 NEXT_PUBLIC_DEMO_USER_PASSWORD=
-NEXT_PUBLIC_GOOGLE_ENABLED=false
 
 # ---- Server-only (Better Auth inside Next.js) ----
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=http://localhost:3000
 MONGODB_URI=
 MONGODB_DB=bechedaw
+# Google sign-in buttons appear automatically when both values are set.
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 ```
 
-`.gitignore` must include `.env*` except `.env.example`.
+`.gitignore` must include `.env*` except `.env.example`. In production set `NEXT_PUBLIC_APP_URL` and `BETTER_AUTH_URL` to the deployed URL (no trailing slash).
 
 ---
 
@@ -675,7 +678,7 @@ Each module has: **Goal**, **Tasks**, **Acceptance Checklist**, **Commits**.
 **Tasks**
 - `(auth)` layout: split screen (left Graphite panel with brand motif and a short pitch, right Bone form). Fully responsive.
 - **Register:** name, email, password (live rules checklist), profile image (ImageUploader single), **role selector** as two big selectable cards: *"I want to Buy"* (`user`) and *"I want to Sell"* (`seller`). `?role=seller` preselects Sell. Submit `authClient.signUp.email({ name, email, password, image, role })`. Success toast. Buyer goes to `/dashboard/user`; Seller goes to `/dashboard/seller` (status gate, M13). Handle "email already exists".
-- **Login:** email + password, **Google button** (only when `NEXT_PUBLIC_GOOGLE_ENABLED=true`), "Demo accounts" quick-fill buttons when the demo env vars exist, `?redirect=` support, `?banned=1` shows a ban message. Meaningful errors: invalid credentials, banned account, network error.
+- **Login:** email + password, **Google button** (only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set), "Demo accounts" quick-fill buttons when the demo env vars exist, `?redirect=` support, `?banned=1` shows a ban message. Meaningful errors: invalid credentials, banned account, network error.
 - After login, redirect by role (`admin` → `/dashboard/admin`, `seller` → `/dashboard/seller`, `user` → `/dashboard/user`) or to `redirect`.
 - Logged-in users visiting `/login` or `/register` are redirected away.
 **Acceptance**

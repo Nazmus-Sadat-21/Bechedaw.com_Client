@@ -1,5 +1,4 @@
 import type {
-  AdminStats,
   ApiResponse,
   ApplicationStatus,
   Category,
@@ -17,6 +16,7 @@ import type {
 
 import { api, result } from "@/services/http"
 import type { PaginatedQuery } from "@/services/public"
+import { toAdminStats, type RawAdminStats } from "@/services/stats"
 
 export interface AdminUserQuery extends PaginatedQuery {
   search?: string
@@ -45,7 +45,10 @@ export interface AdminOrderQuery extends PaginatedQuery {
 
 export const adminService = {
   getStats: () =>
-    result<AdminStats>(api.get<ApiResponse<AdminStats>>("/admin/stats")),
+    result<RawAdminStats>(api.get<ApiResponse<RawAdminStats>>("/admin/stats")).then((response) => ({
+      ...response,
+      data: toAdminStats(response.data),
+    })),
 
   getUsers: (params: AdminUserQuery) =>
     result<User[]>(api.get<ApiResponse<User[]>>("/admin/users", { params })),

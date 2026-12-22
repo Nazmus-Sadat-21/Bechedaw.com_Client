@@ -19,7 +19,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-bone-200 bg-bone/95 backdrop-blur">
       <Container className="flex h-16 items-center gap-2 md:h-18 md:gap-4">
         <MobileNav />
-        <Logo />
+        <Logo shrinkOnMobile />
         <nav aria-label="Main navigation" className="ml-4 hidden items-center gap-0.5 lg:flex xl:ml-6 xl:gap-1">
           {siteConfig.links.map((link) => {
             const active = pathname === link.href || pathname.startsWith(`${link.href}/`)

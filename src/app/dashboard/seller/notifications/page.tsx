@@ -1,5 +1,9 @@
+import type { Metadata } from "next"
+
 import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader"
 import { NotificationsList } from "@/components/notifications/NotificationsList"
+
+export const metadata: Metadata = { title: "Notifications" }
 
 export default async function SellerNotificationsPage({
   searchParams,

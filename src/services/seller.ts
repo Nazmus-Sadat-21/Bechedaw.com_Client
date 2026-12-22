@@ -5,11 +5,11 @@ import type {
   ListingStatus,
   Order,
   Payment,
-  SellerStats,
 } from "@/types"
 
 import { api, result } from "@/services/http"
 import type { PaginatedQuery } from "@/services/public"
+import { toSellerStats, type RawSellerStats } from "@/services/stats"
 
 export interface SellerListingQuery extends PaginatedQuery {
   status?: ListingStatus
@@ -18,7 +18,10 @@ export interface SellerListingQuery extends PaginatedQuery {
 
 export const sellerService = {
   getStats: () =>
-    result<SellerStats>(api.get<ApiResponse<SellerStats>>("/seller/stats")),
+    result<RawSellerStats>(api.get<ApiResponse<RawSellerStats>>("/seller/stats")).then((response) => ({
+      ...response,
+      data: toSellerStats(response.data),
+    })),
 
   getListings: (params: SellerListingQuery) =>
     result<Listing[]>(api.get<ApiResponse<Listing[]>>("/seller/listings", { params })),
