@@ -9,9 +9,11 @@ import { toast } from "sonner"
 
 import { DataTable, type Column } from "@/components/dashboard/DataTable"
 import { FilterBar } from "@/components/dashboard/FilterBar"
+import { ListingForm } from "@/components/seller/ListingForm"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { StatusBadge } from "@/components/shared/StatusBadge"
-import { buttonVariants } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { apiError } from "@/lib/api"
 import { formatCurrency, formatDate } from "@/lib/format"
 import { sellerService } from "@/services/seller"
@@ -24,6 +26,7 @@ export function SellerListings() {
   const [page, setPage] = React.useState(1)
   const [search, setSearch] = React.useState("")
   const [status, setStatus] = React.useState("")
+  const [editing, setEditing] = React.useState<Listing | null>(null)
 
   const query = useQuery({
     queryKey: ["seller", "listings", { page, search, status }],
@@ -47,28 +50,32 @@ export function SellerListings() {
           <div className="relative size-12 shrink-0 overflow-hidden rounded-md bg-bone-200">
             {l.images?.[0] ? <Image src={l.images[0]} alt="" fill sizes="48px" className="object-cover" /> : null}
           </div>
-          <span className="line-clamp-2 max-w-52 font-medium">{l.title}</span>
+          <div className="min-w-0">
+            <p className="line-clamp-2 max-w-52 font-medium">{l.title}</p>
+            <p className="mt-0.5 text-xs text-graphite-muted sm:hidden">{formatCurrency(l.price)}</p>
+          </div>
         </div>
       ),
     },
-    { header: "Price", cell: (l) => <span className="font-mono">{formatCurrency(l.price)}</span> },
+    { header: "Price", cell: (l) => <span className="font-mono">{formatCurrency(l.price)}</span>, className: "hidden sm:table-cell" },
     { header: "Status", cell: (l) => <StatusBadge status={l.status} kind="listing" /> },
-    { header: "Views", cell: (l) => <span className="font-mono">{l.views}</span> },
-    { header: "Created", cell: (l) => <span className="whitespace-nowrap text-xs">{formatDate(l.createdAt)}</span> },
+    { header: "Views", cell: (l) => <span className="font-mono">{l.views}</span>, className: "hidden md:table-cell" },
+    { header: "Created", cell: (l) => <span className="whitespace-nowrap text-xs">{formatDate(l.createdAt)}</span>, className: "hidden lg:table-cell" },
     {
       header: "Actions",
+      className: "text-right",
       cell: (l) => (
-        <div className="flex gap-2">
-          <Link href={`/dashboard/seller/listings/${l._id}/edit`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            <Pencil aria-hidden="true" /> Edit
-          </Link>
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" size="sm" onClick={() => setEditing(l)}>
+            <Pencil aria-hidden="true" /> <span className="hidden sm:inline">Edit</span>
+          </Button>
           <ConfirmDialog
-            trigger={<><Trash2 aria-hidden="true" /> Delete</>}
+            trigger={<><Trash2 aria-hidden="true" /> <span className="hidden sm:inline">Delete</span></>}
             triggerSize="sm"
             title="Delete this listing?"
             description="Existing orders will not be affected."
             confirmLabel="Delete"
-            pending={remove.isPending}
+            pending={remove.isPending && remove.variables === l._id}
             onConfirm={async () => { await remove.mutateAsync(l._id) }}
           />
         </div>
@@ -91,7 +98,12 @@ export function SellerListings() {
             options: statuses.map((s) => ({ value: s, label: s ? s.charAt(0).toUpperCase() + s.slice(1) : "All statuses" })),
           },
         ]}
-      />
+      >
+        <Link href="/dashboard/seller/listings/create" className={buttonVariants({ className: "w-full sm:w-auto" })}>
+          <Plus aria-hidden="true" /> New listing
+        </Link>
+      </FilterBar>
+
       <DataTable
         columns={columns}
         rows={query.data?.data}
@@ -105,6 +117,29 @@ export function SellerListings() {
         meta={query.data?.meta}
         onPageChange={setPage}
       />
+
+      <Dialog open={!!editing} onOpenChange={(open) => { if (!open) setEditing(null) }}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto p-0 sm:max-w-2xl">
+          <DialogHeader className="border-b border-bone-300 px-4 py-4 pr-12 sm:px-6">
+            <DialogTitle className="font-display text-xl font-black tracking-[-0.02em]">Edit listing</DialogTitle>
+            <DialogDescription>
+              Update your listing details. Changes to a live listing may require admin approval again.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="px-4 py-4 sm:px-6 sm:py-5">
+            {editing ? (
+              <ListingForm
+                key={editing._id}
+                listing={editing}
+                onDone={() => {
+                  setEditing(null)
+                  void queryClient.invalidateQueries({ queryKey: ["seller", "listings"] })
+                }}
+              />
+            ) : null}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

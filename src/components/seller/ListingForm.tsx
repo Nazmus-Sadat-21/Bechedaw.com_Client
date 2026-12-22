@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
 import { Textarea } from "@/components/ui/textarea"
 import { apiError } from "@/lib/api"
+import { cn } from "@/lib/utils"
 import { publicService } from "@/services/public"
 import { sellerService } from "@/services/seller"
 import { listingSchema, type ListingValues } from "@/validators/dashboard"
@@ -23,7 +24,13 @@ import type { Listing } from "@/types"
 
 const conditions = ["new", "like-new", "used", "refurbished"] as const
 
-export function ListingForm({ listing }: { listing?: Listing }) {
+type ListingFormProps = {
+  listing?: Listing
+  onDone?: () => void
+  className?: string
+}
+
+export function ListingForm({ listing, onDone, className }: ListingFormProps) {
   const router = useRouter()
   const queryClient = useQueryClient()
   const [locked, setLocked] = React.useState(false)
@@ -63,8 +70,10 @@ export function ListingForm({ listing }: { listing?: Listing }) {
         }
         toast.success(listing.status === "approved" || listing.status === "active" ? "Saved. It may need admin approval again." : "Listing updated")
       }
-      queryClient.invalidateQueries({ queryKey: ["seller"] })
-      router.push("/dashboard/seller/listings")
+      await queryClient.invalidateQueries({ queryKey: ["seller"] })
+      await queryClient.invalidateQueries({ queryKey: ["listings"] })
+      onDone?.()
+      if (!onDone) router.push("/dashboard/seller/listings")
     } catch (error) {
       toast.error(apiError(error))
     } finally {
@@ -75,7 +84,7 @@ export function ListingForm({ listing }: { listing?: Listing }) {
   const live = listing && (listing.status === "approved" || listing.status === "active")
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex max-w-3xl flex-col gap-4 rounded-xl border border-bone-300 bg-bone-50 p-4 md:p-6">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className={cn("flex w-full flex-col gap-4", className)}>
       {locked ? (
         <Alert role="status">
           <AlertDescription>This listing already has orders, so price, category and condition are locked. Your description and image changes were saved.</AlertDescription>
@@ -86,15 +95,15 @@ export function ListingForm({ listing }: { listing?: Listing }) {
           <AlertDescription>Editing an approved listing may send it back to pending for admin review.</AlertDescription>
         </Alert>
       ) : null}
-      <FieldGroup>
+      <FieldGroup className="gap-4">
         <Field data-invalid={!!errors.title}>
           <FieldLabel htmlFor="title">Title</FieldLabel>
-          <Input id="title" aria-invalid={!!errors.title} {...register("title")} />
+          <Input id="title" aria-invalid={!!errors.title} placeholder="e.g. iPhone 13 Pro 128GB" {...register("title")} />
           <FieldError errors={[errors.title]} />
         </Field>
         <Field data-invalid={!!errors.description}>
           <FieldLabel htmlFor="description">Description</FieldLabel>
-          <Textarea id="description" rows={5} aria-invalid={!!errors.description} {...register("description")} />
+          <Textarea id="description" rows={5} className="min-h-28" aria-invalid={!!errors.description} placeholder="Describe condition, what's included, and pickup details." {...register("description")} />
           <FieldError errors={[errors.description]} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -105,7 +114,7 @@ export function ListingForm({ listing }: { listing?: Listing }) {
           </Field>
           <Field data-invalid={!!errors.location}>
             <FieldLabel htmlFor="location">Location</FieldLabel>
-            <Input id="location" aria-invalid={!!errors.location} {...register("location")} />
+            <Input id="location" aria-invalid={!!errors.location} placeholder="City / area" {...register("location")} />
             <FieldError errors={[errors.location]} />
           </Field>
           <Field data-invalid={!!errors.categoryId}>
@@ -119,22 +128,24 @@ export function ListingForm({ listing }: { listing?: Listing }) {
           <Field data-invalid={!!errors.condition}>
             <FieldLabel htmlFor="condition">Condition</FieldLabel>
             <NativeSelect id="condition" className="w-full" disabled={locked} {...register("condition")}>
-              {conditions.map((c) => <option key={c} value={c}>{c}</option>)}
+              {conditions.map((c) => <option key={c} value={c}>{c.replace("-", " ")}</option>)}
             </NativeSelect>
+            <FieldError errors={[errors.condition]} />
           </Field>
         </div>
         <Field data-invalid={!!errors.images}>
-          <FieldLabel>Images (1–5)</FieldLabel>
+          <FieldLabel>Images (1�5)</FieldLabel>
           <Controller
             control={control}
             name="images"
             render={({ field }) => <ImageUploader multiple max={5} value={field.value} onChange={field.onChange} label="Add images" />}
           />
+          <p className="text-xs text-graphite-muted">Use clear photos. First image is the cover.</p>
           <FieldError errors={[errors.images]} />
         </Field>
-        <div className="flex gap-2">
-          <Button type="submit" disabled={submitting}>{submitting ? "Saving..." : listing ? "Save changes" : "Create listing"}</Button>
-          <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
+        <div className="flex flex-col-reverse gap-2 border-t border-bone-300 pt-4 sm:flex-row sm:justify-end">
+          <Button type="button" variant="outline" onClick={() => (onDone ? onDone() : router.back())} disabled={submitting}>Cancel</Button>
+          <Button type="submit" disabled={submitting} className="min-w-36">{submitting ? "Saving..." : listing ? "Save changes" : "Create listing"}</Button>
         </div>
       </FieldGroup>
     </form>
