@@ -56,7 +56,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "border-b border-bone-200 transition-colors hover:bg-bone-200/50 has-aria-expanded:bg-bone-200/50 data-[state=selected]:bg-bone-200",
+        "border-b border-bone-200 transition-colors hover:bg-ignition-100/40 has-aria-expanded:bg-bone-200/50 data-[state=selected]:bg-bone-200",
         className
       )}
       {...props}
@@ -69,7 +69,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 bg-bone-200 px-3 text-left align-middle font-mono text-xs font-semibold uppercase tracking-wider whitespace-nowrap text-graphite [&:has([role=checkbox])]:pr-0",
+        "h-13 bg-bone-200/70 px-3 text-left align-middle text-sm font-semibold whitespace-nowrap text-graphite-muted [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}

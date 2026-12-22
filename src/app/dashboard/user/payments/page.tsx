@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: "Payments" }
 export default function UserPaymentsPage() {
   return (
     <>
-      <DashboardPageHeader title="Payments" description="Your payment history." />
-      <PaymentsTable />
+      <DashboardPageHeader title="Payments" description="Every payment you have made, with receipts." />
+      <PaymentsTable ordersPath="/dashboard/user/orders" />
     </>
   )
 }

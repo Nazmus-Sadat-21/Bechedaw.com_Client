@@ -2,7 +2,6 @@
 
 import { useQuery } from "@tanstack/react-query"
 
-import { Container } from "@/components/shared/Container"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Reveal } from "@/components/motion/Reveal"
 import { publicService } from "@/services/public"
@@ -23,21 +22,21 @@ export function StatStrip() {
   if (isError) return null
 
   return (
-    <section className="bg-ignition text-ink" aria-label="Marketplace statistics">
-      <Container className="grid grid-cols-2 gap-6 py-10 md:grid-cols-4">
+    <section className="px-2 pt-2 md:px-4 md:pt-3" aria-label="Marketplace statistics">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-6 rounded-[2rem] bg-ignition px-2 py-7 text-ink md:grid-cols-4 md:rounded-[2.5rem] md:py-9">
         {items.map((item, index) => (
-          <Reveal key={item.key} delay={index * 0.06} className="flex flex-col gap-1">
+          <Reveal key={item.key} delay={index * 0.06} className="flex flex-col gap-1 border-dashed border-ink/35 px-4 even:border-l md:px-8 md:not-first:border-l">
             {isPending || !data ? (
               <Skeleton className="h-12 w-28 bg-ink/15" />
             ) : (
-              <span className="font-mono text-4xl font-medium tabular-nums md:text-5xl">
+              <span className="display-wide text-4xl tabular-nums md:text-5xl">
                 {new Intl.NumberFormat("en-BD").format(data[item.key])}
               </span>
             )}
-            <span className="font-mono text-xs tracking-widest uppercase">{item.label}</span>
+            <span className="text-sm font-semibold">{item.label}</span>
           </Reveal>
         ))}
-      </Container>
+      </div>
     </section>
   )
 }

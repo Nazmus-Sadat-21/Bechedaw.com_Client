@@ -1,30 +1,38 @@
+import Image from "next/image"
+
 import { StartSellingButton } from "@/components/home/StartSellingButton"
 import { Reveal } from "@/components/motion/Reveal"
-import { Container } from "@/components/shared/Container"
+import { unsplash } from "@/config/images"
 
 export function CtaBand() {
   return (
-    <section className="py-16 md:py-24">
-      <Container>
-        <Reveal className="relative flex flex-col items-start justify-between gap-8 overflow-hidden rounded-3xl bg-ink px-6 py-12 text-paper sm:px-10 md:flex-row md:items-center md:py-16">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-20 -right-20 size-72 rounded-full border-[3rem] border-ignition/25"
+    <section className="px-2 md:px-4">
+      <Reveal className="relative mx-auto grid max-w-7xl overflow-hidden rounded-[2rem] border border-ink-600/60 bg-ink text-paper md:rounded-[2.5rem] lg:grid-cols-2">
+        <div className="flex flex-col items-start justify-center gap-6 px-6 py-12 sm:px-10 lg:py-20 lg:pl-14">
+          <h2 className="display-wide text-4xl text-paper md:text-5xl">
+            Ready to sell what you no longer need?
+          </h2>
+          <p className="max-w-md text-lg text-paper/75">
+            Apply as a seller, get verified and reach buyers across the community.
+          </p>
+          <StartSellingButton className="rounded-full" />
+        </div>
+        <div className="relative min-h-64 lg:min-h-0">
+          <Image
+            src={unsplash("photo-1555529669-e69e7aa0ba9a", 1000)}
+            alt="Hands sorting through jackets on a clothes rail"
+            fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
           />
-          <div className="relative flex max-w-xl flex-col gap-3">
-            <p className="font-mono text-xs tracking-widest text-ignition uppercase">Sell with us</p>
-            <h2 className="text-3xl font-black tracking-[-0.03em] text-paper md:text-4xl">
-              Ready to sell what you no longer need?
-            </h2>
-            <p className="text-paper/70">
-              Apply as a seller, get verified and reach buyers across the community.
-            </p>
-          </div>
-          <div className="relative">
-            <StartSellingButton />
-          </div>
-        </Reveal>
-      </Container>
+          <span
+            aria-hidden="true"
+            className="swing-tag absolute top-8 left-6 -rotate-6 bg-ignition py-3 pr-6 font-display text-xl font-extrabold text-ink md:text-2xl"
+          >
+            Your price here
+          </span>
+        </div>
+      </Reveal>
     </section>
   )
 }

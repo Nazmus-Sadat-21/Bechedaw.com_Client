@@ -9,7 +9,7 @@ export default function SellerProfilePage() {
   return (
     <>
       <DashboardPageHeader title="Profile" description="Your business profile and contact details." />
-      <ProfileForm business />
+      <ProfileForm role="seller" />
     </>
   )
 }

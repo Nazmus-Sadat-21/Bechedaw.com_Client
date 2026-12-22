@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 
 import * as React from "react"
 /* eslint-disable @next/next/no-img-element */
@@ -34,7 +34,7 @@ export function ImageUploader({
   const full = value.length >= limit
 
   async function handleFiles(event: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []).slice(0, limit - value.length)
+    const files = Array.from(event.target.files ?? []).slice(0, multiple ? limit - value.length : 1)
     event.target.value = ""
     if (files.length === 0) return
 
@@ -62,26 +62,39 @@ export function ImageUploader({
       {value.map((url) => (
         <div
           key={url}
-          className="relative size-20 overflow-hidden rounded-lg border border-bone-300 bg-bone-50"
+          className="relative size-24 overflow-hidden rounded-2xl border border-bone-300 bg-bone-50"
         >
           <img src={url} alt="Uploaded preview" className="size-full object-cover" />
           <button
             type="button"
+            disabled={disabled || uploading}
             onClick={() => onChange(value.filter((item) => item !== url))}
             aria-label="Remove image"
-            className="absolute top-1 right-1 flex size-5 items-center justify-center rounded-full bg-ink text-paper"
+            className="absolute top-1 right-1 flex size-7 items-center justify-center rounded-full bg-ink text-paper"
           >
-            <X className="size-3" aria-hidden="true" />
+            <X className="size-4" aria-hidden="true" />
           </button>
         </div>
       ))}
+      {!multiple && full ? (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={disabled || uploading}
+          onClick={() => inputRef.current?.click()}
+          className="rounded-full shadow-none"
+        >
+          {uploading ? <Loader2 className="animate-spin" aria-hidden="true" /> : <ImagePlus aria-hidden="true" />}
+          {uploading ? "Uploading..." : "Change photo"}
+        </Button>
+      ) : null}
       {!full ? (
         <Button
           type="button"
           variant="outline"
           disabled={disabled || uploading}
           onClick={() => inputRef.current?.click()}
-          className="h-20 min-w-20 flex-col gap-1 border-dashed px-3 text-xs"
+          className="h-24 min-w-24 flex-col gap-1.5 rounded-2xl border-2 border-dashed border-bone-300 px-3 shadow-none hover:border-ignition hover:bg-ignition-100 text-xs"
         >
           {uploading ? (
             <Loader2 className="size-5 animate-spin" aria-hidden="true" />

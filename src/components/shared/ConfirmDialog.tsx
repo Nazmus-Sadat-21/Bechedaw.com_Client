@@ -23,6 +23,9 @@ interface ConfirmDialogProps {
   triggerVariant?: ButtonVariant
   triggerSize?: ButtonSize
   triggerDisabled?: boolean
+  triggerClassName?: string
+  /** Needed when the trigger is only an icon. */
+  triggerLabel?: string
   title: string
   description?: string
   confirmLabel?: string
@@ -37,6 +40,8 @@ export function ConfirmDialog({
   triggerVariant = "outline",
   triggerSize = "default",
   triggerDisabled = false,
+  triggerClassName,
+  triggerLabel,
   title,
   description,
   confirmLabel = "Confirm",
@@ -63,6 +68,9 @@ export function ConfirmDialog({
         variant={triggerVariant}
         size={triggerSize}
         disabled={triggerDisabled}
+        className={triggerClassName}
+        aria-label={triggerLabel}
+        title={triggerLabel}
         onClick={() => setOpen(true)}
       >
         {trigger}

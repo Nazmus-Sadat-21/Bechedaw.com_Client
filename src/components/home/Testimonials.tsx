@@ -17,28 +17,31 @@ export function Testimonials() {
 
   if (isError || !data || data.length === 0) return null
 
+  // Keep the three-column row full instead of leaving one card on its own.
+  const reviews = data.length > 3 ? data.slice(0, data.length - (data.length % 3)) : data
+
   return (
-    <section className="py-16 md:py-24">
-      <Container className="flex flex-col gap-8">
+    <section className="pb-16 md:pb-24">
+      <Container className="flex flex-col gap-10">
         <SectionHeading
-          eyebrow="Testimonials"
           title="Loved by our community"
-          description="Real words from buyers who left a review."
+          description="Reviews from buyers after their order arrived."
         />
-        <Stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {data.map((review) => (
+        <Stagger className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 md:grid md:grid-cols-2 md:overflow-visible md:pb-0 lg:grid-cols-3">
+          {reviews.map((review) => (
             <StaggerItem
               key={review._id}
-              className="flex h-full flex-col gap-3 rounded-xl border border-bone-300 bg-bone-50 p-5"
+              whileHover={undefined}
+              className="flex w-[85%] shrink-0 snap-start flex-col gap-5 rounded-[2rem] border border-bone-300 bg-bone-50 p-6 md:w-auto md:p-7"
             >
-              <Rating value={review.rating} size="sm" />
-              <blockquote className="line-clamp-4 text-sm text-graphite">
+              <Rating value={review.rating} />
+              <blockquote className="line-clamp-5 font-display text-xl leading-snug font-bold tracking-[-0.02em] text-graphite">
                 &ldquo;{review.comment}&rdquo;
               </blockquote>
-              <div className="mt-auto flex items-center gap-2 pt-2">
-                <Avatar className="size-8">
+              <div className="mt-auto flex items-center gap-3 border-t border-dashed border-bone-300 pt-5">
+                <Avatar className="size-10">
                   {review.reviewer?.image ? <AvatarImage src={review.reviewer.image} alt="" /> : null}
-                  <AvatarFallback className="bg-ignition text-xs text-ink">
+                  <AvatarFallback className="bg-ignition text-sm font-bold text-ink">
                     {(review.reviewer?.name ?? "B").charAt(0).toUpperCase()}
                   </AvatarFallback>
                 </Avatar>

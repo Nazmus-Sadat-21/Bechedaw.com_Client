@@ -8,7 +8,7 @@ interface TableSkeletonProps {
 
 export function TableSkeleton({ rows = 5, columns = 5 }: TableSkeletonProps) {
   return (
-    <div className="w-full overflow-x-auto" aria-busy="true" aria-label="Loading table">
+    <div className="w-full overflow-hidden rounded-3xl border border-bone-300 bg-bone-50" aria-busy="true" aria-label="Loading table">
       <Table>
         <TableHeader>
           <TableRow>
@@ -24,7 +24,7 @@ export function TableSkeleton({ rows = 5, columns = 5 }: TableSkeletonProps) {
             <TableRow key={`row-${rowIndex}`}>
               {Array.from({ length: columns }, (_, colIndex) => (
                 <TableCell key={`cell-${rowIndex}-${colIndex}`}>
-                  <Skeleton className="h-4 w-full max-w-36" />
+                  <Skeleton className="my-4 h-5 w-full max-w-36" />
                 </TableCell>
               ))}
             </TableRow>

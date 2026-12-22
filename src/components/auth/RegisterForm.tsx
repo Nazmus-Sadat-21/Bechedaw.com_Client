@@ -1,13 +1,14 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, Loader2, ShoppingBag, Store, X } from "lucide-react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
+import { AuthHeading, AuthShell, OrDivider } from "@/components/auth/AuthShell"
+import { MemberTag } from "@/components/auth/HangTag"
 import { GoogleAuthButton, describeOAuthError } from "@/components/auth/GoogleAuthButton"
 import { ImageUploader } from "@/components/shared/ImageUploader"
 import { Button } from "@/components/ui/button"
@@ -48,6 +49,8 @@ export function RegisterForm({ defaultRole, googleEnabled, oauthError }: Registe
   const { errors, isSubmitting } = formState
   const password = useWatch({ control, name: "password" })
   const confirmPassword = useWatch({ control, name: "confirmPassword" })
+  const name = useWatch({ control, name: "name" })
+  const image = useWatch({ control, name: "image" })
   const selectedRole = useWatch({ control, name: "role" })
 
   async function onSubmit(values: RegisterValues) {
@@ -83,21 +86,14 @@ export function RegisterForm({ defaultRole, googleEnabled, oauthError }: Registe
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <p className="font-mono text-xs tracking-widest text-ignition-600 uppercase dark:text-ignition">
-          Create account
-        </p>
-        <h1 className="text-3xl leading-tight font-black tracking-[-0.03em] sm:text-4xl">
-          Join Bechedaw
-        </h1>
-        <p className="text-sm text-graphite-muted sm:text-base">
-          Create a free account to buy, sell and track your orders.
-        </p>
-      </header>
+    <AuthShell
+      page="register"
+      tag={<MemberTag name={name ?? ""} image={image} role={selectedRole} />}
+    >
+      <AuthHeading title="Make your tag" text="One free account to buy, sell and track your orders." />
 
       {formError ? (
-        <p role="alert" className="rounded-lg border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
+        <p role="alert" className="rounded-xl border border-danger/30 bg-danger/5 px-3 py-2 text-sm text-danger">
           {formError}
         </p>
       ) : null}
@@ -109,13 +105,13 @@ export function RegisterForm({ defaultRole, googleEnabled, oauthError }: Registe
             name="role"
             render={({ field }) => (
               <fieldset className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
-                <legend className="mb-2 text-sm font-semibold text-graphite">I want to</legend>
+                <legend className="sr-only">What do you want to do?</legend>
                 {roleOptions.map(({ value, title, hint, icon: Icon }) => (
                   <label
                     key={value}
                     className={cn(
-                      "flex cursor-pointer flex-col gap-1.5 rounded-lg border border-bone-300 bg-bone-50 p-3 transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ignition",
-                      field.value === value && "border-ignition bg-ignition-100"
+                      "relative flex cursor-pointer flex-col gap-1 rounded-2xl border-2 border-bone-300 bg-bone-50 p-4 transition-colors hover:border-graphite/40 has-focus-visible:ring-2 has-focus-visible:ring-ignition",
+                      field.value === value && "border-ignition bg-ignition-100 hover:border-ignition"
                     )}
                   >
                     <input
@@ -126,9 +122,16 @@ export function RegisterForm({ defaultRole, googleEnabled, oauthError }: Registe
                       onChange={() => field.onChange(value)}
                       className="sr-only"
                     />
-                    <Icon className="size-5 text-graphite" aria-hidden="true" />
-                    <span className="text-sm font-bold text-graphite">{title}</span>
-                    <span className="text-xs text-graphite-muted">{hint}</span>
+                    <span className="mb-2 flex items-center justify-between">
+                      <Icon className="size-7 text-graphite" aria-hidden="true" />
+                      {field.value === value ? (
+                        <span className="flex size-6 items-center justify-center rounded-full bg-ignition text-ink">
+                          <Check className="size-4" strokeWidth={3} aria-hidden="true" />
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="font-display text-lg font-extrabold text-graphite">{title}</span>
+                    <span className="text-sm text-graphite-muted">{hint}</span>
                   </label>
                 ))}
               </fieldset>
@@ -137,7 +140,7 @@ export function RegisterForm({ defaultRole, googleEnabled, oauthError }: Registe
 
           <Field data-invalid={!!errors.name}>
             <FieldLabel htmlFor="name">Full name</FieldLabel>
-            <Input id="name" autoComplete="name" aria-invalid={!!errors.name} {...register("name")} />
+            <Input id="name" autoComplete="name" placeholder="Shown on your tag" className="h-12 rounded-xl px-4" aria-invalid={!!errors.name} {...register("name")} />
             <FieldError errors={[errors.name]} />
           </Field>
 
@@ -147,6 +150,8 @@ export function RegisterForm({ defaultRole, googleEnabled, oauthError }: Registe
               id="email"
               type="email"
               autoComplete="email"
+              placeholder="you@example.com"
+              className="h-12 rounded-xl px-4"
               aria-invalid={!!errors.email}
               {...register("email")}
             />
@@ -158,10 +163,11 @@ export function RegisterForm({ defaultRole, googleEnabled, oauthError }: Registe
             <PasswordInput
               id="password"
               autoComplete="new-password"
+              className="h-12 rounded-xl px-4"
               aria-invalid={!!errors.password}
               {...register("password")}
             />
-            <ul className="flex flex-col gap-1" aria-label="Password requirements">
+            <ul className="grid gap-x-4 gap-y-1.5 min-[420px]:grid-cols-2" aria-label="Password requirements">
               {passwordRules.map((rule) => {
                 const ok = rule.test(password ?? "")
                 return (
@@ -190,6 +196,7 @@ export function RegisterForm({ defaultRole, googleEnabled, oauthError }: Registe
             <PasswordInput
               id="confirmPassword"
               autoComplete="new-password"
+              className="h-12 rounded-xl px-4"
               aria-invalid={!!errors.confirmPassword}
               {...register("confirmPassword")}
             />
@@ -218,7 +225,7 @@ export function RegisterForm({ defaultRole, googleEnabled, oauthError }: Registe
             <p className="text-xs text-graphite-muted">JPG, PNG or WebP, up to 5 MB.</p>
           </Field>
 
-          <Button type="submit" size="lg" disabled={isSubmitting || socialLoading}>
+          <Button type="submit" size="lg" disabled={isSubmitting || socialLoading} className="h-13 rounded-full">
             {isSubmitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {isSubmitting ? "Creating account..." : "Create account"}
           </Button>
@@ -227,11 +234,7 @@ export function RegisterForm({ defaultRole, googleEnabled, oauthError }: Registe
 
       {googleEnabled ? (
         <>
-          <div className="flex items-center gap-3 text-xs text-graphite-muted" aria-hidden="true">
-            <span className="h-px flex-1 bg-border" />
-            or
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          <OrDivider />
           <GoogleAuthButton
             label="Create account with Google"
             callbackURL="/dashboard"
@@ -253,13 +256,6 @@ export function RegisterForm({ defaultRole, googleEnabled, oauthError }: Registe
           </p>
         </>
       ) : null}
-
-      <p className="text-center text-sm text-graphite-muted">
-        Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-graphite underline decoration-ignition underline-offset-4">
-          Log in
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   )
 }

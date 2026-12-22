@@ -13,13 +13,12 @@ export const metadata: Metadata = {
 
 export default function ListingsPage() {
   return (
-    <main className="py-10">
+    <main className="py-10 md:py-14">
       <Container className="flex flex-col gap-8">
         <SectionHeading
           as="h1"
-          eyebrow="Marketplace"
           title="Browse Listings"
-          description="Search, filter and sort everything on Bechedaw."
+          description="Pre-owned goods from verified sellers, checked by our team."
         />
         <Suspense
           fallback={

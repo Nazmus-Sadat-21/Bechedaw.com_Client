@@ -1,15 +1,7 @@
-﻿import type { Metadata } from "next"
+import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
-import {
-  ArrowRight,
-  BadgeCheck,
-  Bot,
-  HeartHandshake,
-  Lock,
-  Search,
-  ShieldCheck,
-  Users,
-} from "lucide-react"
+import { BadgeCheck, Bot, HeartHandshake, Lock, Search, ShieldCheck } from "lucide-react"
 
 import { CtaBand } from "@/components/home/CtaBand"
 import { Reveal } from "@/components/motion/Reveal"
@@ -17,6 +9,7 @@ import { Stagger, StaggerItem } from "@/components/motion/Stagger"
 import { Container } from "@/components/shared/Container"
 import { SectionHeading } from "@/components/shared/SectionHeading"
 import { buttonVariants } from "@/components/ui/button"
+import { unsplash } from "@/config/images"
 import { cn } from "@/lib/utils"
 
 export const metadata: Metadata = {
@@ -29,7 +22,7 @@ const values = [
   {
     icon: ShieldCheck,
     title: "Trust first",
-    text: "Every seller is reviewed and every listing is moderated before it goes public. Safety is the product, not a feature.",
+    text: "Every seller is reviewed and every listing is moderated before it goes public. Safety comes before growth.",
   },
   {
     icon: HeartHandshake,
@@ -39,227 +32,183 @@ const values = [
   {
     icon: Search,
     title: "Clarity in every deal",
-    text: "Clear prices, structured listings, order tracking and honest reviews — so buying pre-owned feels straightforward.",
+    text: "Clear prices, structured listings, order tracking and honest reviews so buying pre-owned feels straightforward.",
   },
 ]
 
 const safeguards = [
   {
-    num: "01",
     icon: BadgeCheck,
     title: "Verified sellers",
     text: "Seller accounts are reviewed by an admin before they can list. Bad actors can be banned and removed from the marketplace.",
   },
   {
-    num: "02",
     icon: Lock,
     title: "Moderated listings",
     text: "Listings go through review before they appear publicly. Misleading or prohibited items are rejected with a clear reason.",
   },
   {
-    num: "03",
     icon: ShieldCheck,
     title: "Secure payments",
     text: "Checkout runs through Stripe and the server verifies every payment. Prices are never trusted from the browser.",
   },
   {
-    num: "04",
     icon: Bot,
     title: "Honest discovery",
-    text: "Search, filters and the AI assistant only surface real, available listings — no fake inventory, no paid placement tricks.",
+    text: "Search, filters and the AI assistant only surface real, available listings. No fake inventory and no paid placement.",
   },
 ]
 
-const stats = [
-  { value: "3", label: "Layers of trust" },
-  { value: "100%", label: "Listings moderated" },
-  { value: "0", label: "Hidden fees" },
+const audiences = [
+  {
+    title: "For buyers",
+    text: "Find verified pre-owned goods, pay securely, track your order and leave an honest review.",
+    href: "/listings",
+    action: "Browse listings",
+  },
+  {
+    title: "For sellers",
+    text: "Get approved, list what you no longer need and reach real buyers in a trusted space.",
+    href: "/register?role=seller",
+    action: "Become a seller",
+  },
 ]
 
 export default function AboutPage() {
   return (
     <main>
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-bone-200 bg-bone-50 py-16 md:py-24">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full border-[3rem] border-ignition/15"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-16 left-8 size-40 rounded-full bg-ignition/10"
-        />
-        <Container className="relative grid items-end gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-          <Reveal className="flex flex-col gap-5">
-            <p className="mono-label flex items-center gap-2 text-graphite-muted">
-              <span className="h-0.5 w-6 bg-ignition" aria-hidden="true" />
-              About Bechedaw
-            </p>
-            <h1 className="max-w-3xl">
-              A safer way to give{" "}
-              <span className="underline decoration-ignition decoration-4 underline-offset-4">
-                good things
-              </span>{" "}
-              a second life.
+      <section className="px-2 pt-2 md:px-4 md:pt-3">
+        <div className="relative mx-auto grid max-w-7xl overflow-hidden rounded-[2rem] border border-ink-600/60 bg-ink text-paper md:rounded-[2.5rem] lg:grid-cols-12">
+          <Reveal className="flex flex-col justify-center gap-7 px-6 py-14 sm:px-10 lg:col-span-7 lg:py-24 lg:pr-6 lg:pl-14">
+            <h1 className="display-wide text-[2.5rem] text-paper sm:text-6xl lg:text-6xl xl:text-7xl">
+              A safer way to pass good things on.
             </h1>
-            <p className="max-w-2xl text-base leading-relaxed text-graphite-muted md:text-lg">
+            <p className="max-w-xl text-lg leading-relaxed text-paper/75">
               Bechedaw.com is a community marketplace for pre-owned goods. We replace the chaos of
-              social-media buy-and-sell groups with verified sellers, moderated listings, secure
-              payments, and real accountability.
+              social-media buy-and-sell groups with verified sellers, moderated listings and secure
+              payments.
             </p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <Link href="/listings" className={buttonVariants({ size: "lg" })}>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/listings" className={cn(buttonVariants({ size: "lg" }), "rounded-full")}>
                 Browse listings
-                <ArrowRight aria-hidden="true" />
               </Link>
               <Link
                 href="/contact"
-                className={buttonVariants({ size: "lg", variant: "outline" })}
+                className={cn(
+                  buttonVariants({ size: "lg", variant: "outline" }),
+                  "rounded-full border-paper/30 text-paper hover:border-paper hover:bg-paper hover:text-ink"
+                )}
               >
                 Talk to us
               </Link>
             </div>
           </Reveal>
+          <div className="relative min-h-80 lg:col-span-5">
+            <Image
+              src={unsplash("photo-1556742049-0cfed4f6a45d", 1100)}
+              alt="A shopkeeper serving a customer across the counter"
+              fill
+              preload
+              sizes="(min-width: 1024px) 42vw, 100vw"
+              className="object-cover"
+            />
+            <span className="swing-tag absolute bottom-8 left-5 -rotate-6 bg-ignition py-3 pr-6 font-display text-xl font-extrabold text-ink md:text-2xl lg:left-0">
+              No hidden fees
+            </span>
+          </div>
+        </div>
+      </section>
 
-          <Reveal delay={0.1} className="grid grid-cols-3 gap-3 sm:gap-4">
-            {stats.map((stat) => (
+      <section className="py-16 md:py-28">
+        <Container className="grid gap-12 lg:grid-cols-12">
+          <Reveal className="lg:col-span-7">
+            <h2 className="display-wide text-3xl md:text-5xl">
+              Buying used should feel as confident as buying new.
+            </h2>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-graphite-muted">
+              Social groups make it easy to post, but hard to trust. Bechedaw adds the structure that
+              was missing: real seller verification, moderation before anything goes live, protected
+              payments and reviews that hold everyone accountable. When something goes wrong,
+              there&apos;s a clear path to report it.
+            </p>
+          </Reveal>
+          <Reveal delay={0.1} className="flex flex-col lg:col-span-5">
+            {audiences.map((audience) => (
               <div
-                key={stat.label}
-                className="rounded-2xl border border-bone-300 bg-bone p-4 sm:p-5"
+                key={audience.title}
+                className="flex flex-col items-start gap-2 border-t-2 border-dashed border-bone-300 py-6 first:pt-6 last:pb-0"
               >
-                <p className="display-number text-graphite">
-                  {stat.value}
-                  <span className="text-ignition">.</span>
-                </p>
-                <p className="mono-label mt-3 text-graphite-muted">{stat.label}</p>
+                <h3>{audience.title}</h3>
+                <p className="text-graphite-muted">{audience.text}</p>
+                <Link
+                  href={audience.href}
+                  className="mt-1 font-semibold underline decoration-ignition decoration-2 underline-offset-4 hover:decoration-4"
+                >
+                  {audience.action}
+                </Link>
               </div>
             ))}
           </Reveal>
         </Container>
       </section>
 
-      {/* Mission */}
-      <section className="py-16 md:py-24">
-        <Container className="grid gap-10 lg:grid-cols-12 lg:items-start">
-          <Reveal className="lg:col-span-5">
-            <SectionHeading
-              eyebrow="Our mission"
-              title="Built for people, not just listings."
-              description="Buying used should feel as confident as buying new. We built Bechedaw so neighbors can trade quality goods without the noise, scams, and guesswork."
+      <section className="border-y border-bone-300 bg-bone-50 py-16 md:py-24">
+        <Container className="grid gap-10 lg:grid-cols-12">
+          <Reveal className="relative min-h-72 overflow-hidden rounded-[2rem] lg:col-span-5">
+            <Image
+              src={unsplash("photo-1567401893414-76b7b1e5a7a5", 1000)}
+              alt="Neatly sorted second-hand clothes on rails"
+              fill
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="object-cover"
             />
           </Reveal>
-          <Reveal delay={0.1} className="lg:col-span-7">
-            <div className="surface-card flex flex-col gap-6 p-6 md:p-8">
-              <div className="flex items-start gap-4">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-ink text-paper">
-                  <Users className="size-6" aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-lg font-bold">A marketplace that answers to its community</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-graphite-muted md:text-base">
-                    Social groups make it easy to post, but hard to trust. Bechedaw adds the structure
-                    that was missing: real seller verification, listing moderation before anything goes
-                    live, protected payments, and reviews that hold everyone accountable. When something
-                    goes wrong, there&apos;s a clear path to report it.
-                  </p>
-                </div>
-              </div>
-              <div className="grid gap-4 border-t border-bone-200 pt-6 sm:grid-cols-2">
-                <div>
-                  <p className="mono-label text-graphite-muted">For buyers</p>
-                  <p className="mt-2 text-sm text-graphite-muted">
-                    Find verified pre-owned goods, pay securely, track your order, and review with confidence.
-                  </p>
-                </div>
-                <div>
-                  <p className="mono-label text-graphite-muted">For sellers</p>
-                  <p className="mt-2 text-sm text-graphite-muted">
-                    Get approved, list what you no longer need, and reach real buyers in a trusted space.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Reveal>
+          <div className="flex flex-col gap-8 lg:col-span-7">
+            <SectionHeading
+              title="How we keep the community safe"
+              description="Four checks stand between a listing and your money."
+            />
+            <Stagger className="flex flex-col">
+              {safeguards.map(({ icon: Icon, title, text }) => (
+                <StaggerItem
+                  key={title}
+                  whileHover={undefined}
+                  className="flex gap-5 border-t border-bone-300 py-5 last:pb-0"
+                >
+                  <Icon className="mt-0.5 size-7 shrink-0 text-ignition" aria-hidden="true" />
+                  <div>
+                    <h3 className="text-xl md:text-xl">{title}</h3>
+                    <p className="mt-1 text-graphite-muted">{text}</p>
+                  </div>
+                </StaggerItem>
+              ))}
+            </Stagger>
+          </div>
         </Container>
       </section>
 
-      {/* How we keep the community safe */}
-      <section className="border-y border-bone-200 bg-bone-50 py-16 md:py-24">
-        <Container className="flex flex-col gap-10">
-          <SectionHeading
-            eyebrow="Safety by design"
-            title="How we keep the community safe"
-            description="Trust isn't a badge we add at the end. It's built into every step of the marketplace."
-          />
-          <Stagger className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {safeguards.map(({ num, icon: Icon, title, text }) => (
-              <StaggerItem
-                key={title}
-                className="group flex h-full flex-col rounded-2xl border border-bone-300 bg-bone p-6 transition-all hover:-translate-y-1 hover:shadow-brand-hover"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <span className="flex size-11 items-center justify-center rounded-xl bg-ink text-paper">
-                    <Icon className="size-5" aria-hidden="true" />
-                  </span>
-                  <span className="font-display text-4xl font-black leading-none tracking-[-0.04em] text-graphite/15">
-                    {num}
-                  </span>
-                </div>
-                <h3 className="mt-5 text-base font-bold">{title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-graphite-muted">{text}</p>
-                <div className="mt-auto pt-5">
-                  <span className="block h-0.5 w-10 bg-ignition/40 transition-all group-hover:w-16 group-hover:bg-ignition" aria-hidden="true" />
-                </div>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </Container>
-      </section>
-
-      {/* Values */}
       <section className="py-16 md:py-24">
         <Container className="flex flex-col gap-10">
-          <SectionHeading
-            eyebrow="Our values"
-            title="The principles we build by"
-            description="Simple ideas that keep the marketplace fair, useful, and human."
-            align="center"
-          />
-          <Stagger className="grid gap-6 md:grid-cols-3">
-            {values.map(({ icon: Icon, title, text }, index) => (
-              <StaggerItem key={title} className="relative flex flex-col gap-4 p-2 md:p-4">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-2 right-2 font-display text-7xl font-black leading-none tracking-[-0.05em] text-graphite/[0.05]"
-                >
-                  0{index + 1}
+          <SectionHeading title="The principles we build by" />
+          <Stagger className="grid gap-4 md:grid-cols-3">
+            {values.map(({ icon: Icon, title, text }) => (
+              <StaggerItem
+                key={title}
+                whileHover={undefined}
+                className="flex flex-col gap-3 rounded-[2rem] border border-bone-300 bg-bone-50 p-6 md:p-8"
+              >
+                <span className="flex size-14 items-center justify-center rounded-2xl bg-ink text-paper dark:bg-bone-300">
+                  <Icon className="size-7" aria-hidden="true" />
                 </span>
-                <span className="flex size-10 items-center justify-center rounded-lg bg-ignition/15 text-graphite">
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <h3 className="text-lg font-bold">{title}</h3>
-                <p className="text-sm leading-relaxed text-graphite-muted">{text}</p>
+                <h3 className="mt-4">{title}</h3>
+                <p className="leading-relaxed text-graphite-muted">{text}</p>
               </StaggerItem>
             ))}
           </Stagger>
         </Container>
       </section>
 
-      {/* Closing CTA */}
       <CtaBand />
-
-      <section className="border-t border-bone-200 bg-bone-50 py-12">
-        <Container className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <p className="font-display text-xl font-black tracking-[-0.02em]">Have a question?</p>
-            <p className="mt-1 text-sm text-graphite-muted">We&apos;re real people and we read every message.</p>
-          </div>
-          <Link href="/contact" className={cn(buttonVariants({ variant: "secondary" }), "shrink-0")}>
-            Contact us
-            <ArrowRight aria-hidden="true" />
-          </Link>
-        </Container>
-      </section>
     </main>
   )
 }

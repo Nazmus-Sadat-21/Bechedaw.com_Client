@@ -14,7 +14,7 @@ export function BackButton() {
   }
 
   return (
-    <Button type="button" variant="ghost" size="sm" onClick={goBack} className="-ml-2">
+    <Button type="button" variant="ghost" size="sm" onClick={goBack} className="-ml-2 self-start shadow-none">
       <ArrowLeft aria-hidden="true" />
       Back
     </Button>

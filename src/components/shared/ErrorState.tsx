@@ -22,14 +22,13 @@ export function ErrorState({
     <div
       role="alert"
       className={cn(
-        "flex min-h-56 flex-col items-center justify-center rounded-xl border border-danger/30 bg-bone-50 px-6 py-12 text-center",
+        "flex min-h-56 flex-col items-center justify-center rounded-3xl border border-danger/30 bg-bone-50 px-6 py-12 text-center",
         className
       )}
     >
       <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-danger/10 text-danger">
         <CircleAlert className="size-5" aria-hidden="true" />
       </div>
-      <p className="mono-label text-danger">Error</p>
       <h3 className="mt-2 text-lg">{title}</h3>
       <p className="mt-2 max-w-sm text-sm text-graphite-muted">{message}</p>
       {onRetry ? (

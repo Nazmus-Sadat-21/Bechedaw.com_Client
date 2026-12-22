@@ -115,39 +115,39 @@ export function ListingBrowser({ categoryId }: ListingBrowserProps) {
   const currentPage = query.page ?? 1
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
+    <div className="grid gap-8 lg:grid-cols-[18.5rem_1fr]">
       <aside className="hidden lg:block" aria-label="Filters">
-        <div className="sticky top-24 rounded-xl border border-bone-300 bg-bone-50 p-5">{panel}</div>
+        <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-3xl border border-bone-300 bg-bone-50 p-5 [scrollbar-width:thin]">{panel}</div>
       </aside>
 
       <div className="flex min-w-0 flex-col gap-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-              <SheetTrigger render={<Button variant="outline" size="sm" className="lg:hidden" />}>
+              <SheetTrigger render={<Button variant="secondary" className="rounded-full px-5 lg:hidden" />}>
                 <SlidersHorizontal aria-hidden="true" />
                 Filters
               </SheetTrigger>
               <SheetContent side="left" className="w-[85%] overflow-y-auto sm:max-w-sm">
                 <SheetHeader>
-                  <SheetTitle>Filters</SheetTitle>
+                  <SheetTitle className="display-wide text-2xl">Filters</SheetTitle>
                 </SheetHeader>
                 <div className="px-4 pb-6">{panel}</div>
               </SheetContent>
             </Sheet>
-            <p className="font-mono text-sm text-graphite-muted" aria-live="polite">
+            <p className="font-display text-lg font-extrabold" aria-live="polite">
               {meta ? `${meta.total} result${meta.total === 1 ? "" : "s"}` : "Loading..."}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <label htmlFor="sort" className="text-sm font-medium">
-              Sort
+            <label htmlFor="sort" className="hidden text-sm text-graphite-muted sm:block">
+              Sort by
             </label>
             <NativeSelect
               id="sort"
               value={query.sort ?? "newest"}
               onChange={(event) => update({ sort: event.target.value === "newest" ? undefined : event.target.value })}
-              className="[&_select]:h-10 [&_select]:bg-bone-50"
+              className="[&_select]:h-11 [&_select]:rounded-full [&_select]:bg-bone-50 [&_select]:pl-4 [&_select]:font-semibold"
             >
               {sortOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -165,7 +165,7 @@ export function ListingBrowser({ categoryId }: ListingBrowserProps) {
                 <button
                   type="button"
                   onClick={() => update({ [chip.key]: undefined })}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-graphite bg-bone-50 px-3 py-1 text-xs font-semibold hover:bg-bone-200"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-graphite px-3.5 py-1.5 text-sm font-medium text-bone transition-colors hover:bg-ignition hover:text-ink"
                   aria-label={`Remove filter ${chip.label}`}
                 >
                   {chip.label}
@@ -196,7 +196,7 @@ export function ListingBrowser({ categoryId }: ListingBrowserProps) {
             title="No listings match your filters"
             description="Try removing a filter or searching for something else."
             action={
-              <Button variant="outline" onClick={clearAll}>
+              <Button variant="outline" onClick={clearAll} className="rounded-full">
                 Reset filters
               </Button>
             }

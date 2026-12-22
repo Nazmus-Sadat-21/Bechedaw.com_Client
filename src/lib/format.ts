@@ -29,3 +29,12 @@ export function formatRelativeTime(value: string) {
   if (Number.isNaN(date.getTime())) return "—"
   return formatDistanceToNow(date, { addSuffix: true })
 }
+
+export function initials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("")
+}

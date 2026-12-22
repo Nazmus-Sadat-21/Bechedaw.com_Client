@@ -22,9 +22,9 @@ export function ListingMiniCard({ listing }: { listing: AssistantListing }) {
   return (
     <Link
       href={`/listings/${listing.id}`}
-      className="flex gap-3 border border-bone-200 bg-bone p-2 transition-colors hover:border-graphite"
+      className="flex gap-3 rounded-2xl border border-bone-300 bg-bone-50 p-2 transition-colors hover:border-graphite"
     >
-      <div className="relative size-16 shrink-0 bg-bone-200">
+      <div className="relative size-18 shrink-0 overflow-hidden rounded-xl bg-bone-200">
         {image ? (
           <Image src={image} alt={listing.title} fill sizes="64px" className="object-cover" />
         ) : null}

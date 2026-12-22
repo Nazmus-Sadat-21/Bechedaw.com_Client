@@ -27,10 +27,10 @@ export function NavbarAuth() {
 
   return (
     <div className="flex items-center gap-2">
-      <Link href="/login" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+      <Link href="/login" className={cn(buttonVariants({ variant: "ghost", size: "default" }), "shadow-none")}>
         Login
       </Link>
-      <Link href="/register" className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}>
+      <Link href="/register" className={cn(buttonVariants(), "rounded-xl hidden sm:inline-flex")}>
         Register
       </Link>
     </div>

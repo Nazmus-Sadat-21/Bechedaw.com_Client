@@ -43,9 +43,9 @@ export function SectionHeading({
             {eyebrow}
           </div>
         ) : null}
-        <Heading className="text-3xl leading-tight md:text-4xl lg:text-4xl">{title}</Heading>
+        <Heading className="display-wide text-3xl md:text-4xl lg:text-5xl">{title}</Heading>
         {description ? (
-          <p className="mt-3 text-sm leading-relaxed text-graphite-muted md:text-base">
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-graphite-muted">
             {description}
           </p>
         ) : null}

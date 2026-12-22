@@ -51,7 +51,7 @@ export function ReviewDialog({ orderId, open, onOpenChange }: { orderId: string;
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Leave a review</DialogTitle>
+          <DialogTitle className="display-wide text-2xl">Leave a review</DialogTitle>
           <DialogDescription>Tell others how your experience with this seller was.</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3">
@@ -64,8 +64,9 @@ export function ReviewDialog({ orderId, open, onOpenChange }: { orderId: string;
                 aria-checked={rating === value}
                 aria-label={`${value} star${value > 1 ? "s" : ""}`}
                 onClick={() => setRating(value)}
+                className="rounded-lg"
               >
-                <Star className={cn("size-7", value <= rating ? "fill-ignition text-ignition" : "text-bone-300")} />
+                <Star className={cn("size-10 transition-transform hover:scale-110", value <= rating ? "fill-ignition text-ignition" : "text-bone-300")} />
               </button>
             ))}
           </div>

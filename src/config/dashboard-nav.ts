@@ -62,5 +62,6 @@ export const dashboardNav: Record<Role, NavItem[]> = {
     { label: "Transactions", href: `${admin}/transactions`, icon: Wallet },
     { label: "Reviews", href: `${admin}/reviews`, icon: Star },
     { label: "Notifications", href: `${admin}/notifications`, icon: Bell },
+    { label: "Profile", href: `${admin}/profile`, icon: UserCircle },
   ],
 }

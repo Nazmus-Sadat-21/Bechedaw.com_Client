@@ -1,3 +1,14 @@
+import {
+  BadgeCheck,
+  CircleCheck,
+  CircleX,
+  Clock,
+  PackageCheck,
+  RotateCcw,
+  Truck,
+  type LucideIcon,
+} from "lucide-react"
+
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
@@ -33,6 +44,22 @@ const variants: Record<string, BadgeVariant> = {
   sold: "secondary",
 }
 
+const icons: Record<string, LucideIcon> = {
+  pending: Clock,
+  unpaid: Clock,
+  confirmed: CircleCheck,
+  paid: CircleCheck,
+  approved: BadgeCheck,
+  active: BadgeCheck,
+  shipped: Truck,
+  delivered: PackageCheck,
+  sold: PackageCheck,
+  cancelled: CircleX,
+  failed: CircleX,
+  rejected: CircleX,
+  refunded: RotateCcw,
+}
+
 export function humanizeStatus(status: string) {
   return status
     .split(/[-_]/)
@@ -54,6 +81,7 @@ export function StatusBadge({
   className,
 }: StatusBadgeProps) {
   const variant = variants[status] ?? "outline"
+  const Icon = icons[status]
   const text = label ?? humanizeStatus(status)
 
   return (
@@ -62,6 +90,7 @@ export function StatusBadge({
       aria-label={kind ? `${kind} status: ${text}` : undefined}
       className={cn(className)}
     >
+      {Icon ? <Icon aria-hidden="true" /> : null}
       {text}
     </Badge>
   )

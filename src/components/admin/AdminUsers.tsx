@@ -1,15 +1,16 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
-import { Badge } from "@/components/ui/badge"
+import { Ban, Eye, ShieldCheck, Store } from "lucide-react"
 
+import { AccountBadge, RoleBadge } from "@/components/admin/user-badges"
 import { useAdminMutation } from "@/components/admin/useAdminMutation"
 import { DataTable, type Column } from "@/components/dashboard/DataTable"
 import { FilterBar } from "@/components/dashboard/FilterBar"
-import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
-import { buttonVariants } from "@/components/ui/button"
+import { PersonCell } from "@/components/dashboard/PersonCell"
+import { ConfirmIconAction } from "@/components/shared/ConfirmIconAction"
+import { IconAction } from "@/components/shared/IconAction"
 import { formatDate } from "@/lib/format"
 import { adminService } from "@/services/admin"
 import type { Role, User } from "@/types"
@@ -27,38 +28,36 @@ export function AdminUsers() {
   const promote = useAdminMutation((id: string) => adminService.promote(id), "User promoted to seller")
 
   const columns: Column<User>[] = [
-    { header: "Name", cell: (u) => <span className="font-medium">{u.name}</span> },
-    { header: "Email", cell: (u) => <span className="text-xs">{u.email}</span> },
-    { header: "Role", cell: (u) => <Badge variant="secondary" className="capitalize">{u.role}</Badge> },
-    { header: "Status", cell: (u) => (u.isBanned ? <Badge variant="destructive">Banned</Badge> : <Badge variant="success">Active</Badge>) },
-    { header: "Joined", cell: (u) => <span className="whitespace-nowrap text-xs">{formatDate(u.createdAt)}</span> },
+    { header: "User", primary: true, cell: (u) => <PersonCell image={u.image} name={u.name} detail={u.email} /> },
+    { header: "Role", cell: (u) => <RoleBadge role={u.role} /> },
+    { header: "Status", cell: (u) => <AccountBadge banned={u.isBanned} /> },
+    { header: "Joined", cell: (u) => <span className="text-graphite-muted">{formatDate(u.createdAt)}</span> },
     {
       header: "Actions",
       cell: (u) => (
-        <div className="flex flex-wrap gap-2">
-          <Link href={`/dashboard/admin/users/${u.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>View</Link>
+        <div className="flex items-center gap-1.5">
+          <IconAction label="View user" icon={<Eye aria-hidden="true" />} href={`/dashboard/admin/users/${u.id}`} />
+          {u.role === "user" ? (
+            <ConfirmIconAction
+              label="Make seller"
+              icon={<Store aria-hidden="true" />}
+              destructive={false}
+              title={`Make ${u.name} a seller?`}
+              description="They will become an approved seller immediately."
+              pending={promote.isPending}
+              onConfirm={async () => { await promote.mutateAsync(u.id) }}
+            />
+          ) : null}
           {u.role !== "admin" ? (
-            <ConfirmDialog
-              trigger={u.isBanned ? "Unban" : "Ban"}
-              triggerSize="sm"
+            <ConfirmIconAction
+              label={u.isBanned ? "Unban user" : "Ban user"}
+              icon={u.isBanned ? <ShieldCheck aria-hidden="true" /> : <Ban aria-hidden="true" />}
+              tone={u.isBanned ? "accent" : "danger"}
               destructive={!u.isBanned}
               title={u.isBanned ? `Unban ${u.name}?` : `Ban ${u.name}?`}
               description={u.isBanned ? "They will be able to log in again." : "They will be signed out and blocked from the platform."}
-              confirmLabel={u.isBanned ? "Unban" : "Ban user"}
               pending={ban.isPending}
               onConfirm={async () => { await ban.mutateAsync({ id: u.id, isBanned: !u.isBanned }) }}
-            />
-          ) : null}
-          {u.role === "user" ? (
-            <ConfirmDialog
-              trigger="Promote to Seller"
-              triggerSize="sm"
-              destructive={false}
-              title={`Promote ${u.name} to seller?`}
-              description="They will become an approved seller immediately."
-              confirmLabel="Promote"
-              pending={promote.isPending}
-              onConfirm={async () => { await promote.mutateAsync(u.id) }}
             />
           ) : null}
         </div>

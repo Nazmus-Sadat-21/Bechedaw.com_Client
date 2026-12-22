@@ -62,6 +62,8 @@ export interface Listing {
   condition: Condition
   location: string
   status: ListingStatus
+  /** Why an admin turned it down. */
+  rejectionNote?: string | null
   isFeatured: boolean
   views: number
   seller?: {
@@ -109,6 +111,9 @@ export interface Payment {
   createdAt: string
   buyer?: { name: string }
   seller?: { name: string }
+  /** Only sent to admins. */
+  order?: { listingSnapshot?: { title: string; image?: string }; shippingAddress?: ShippingAddress }
+  gatewayResponse?: { receiptUrl?: string }
 }
 
 export interface Review {
@@ -118,7 +123,8 @@ export interface Review {
   comment: string
   createdAt: string
   reviewer?: Pick<User, "name" | "image">
-  listing?: Pick<Listing, "_id" | "title">
+  seller?: Pick<User, "name" | "businessName">
+  listing?: Pick<Listing, "_id" | "title"> & { images?: string[] }
 }
 
 export interface SellerApplication {
@@ -211,6 +217,7 @@ export interface AdminStats {
     orders: number
     revenue: number
   }
+  monthlyRevenue: { month: string; amount: number }[]
   monthlyListingTrend: { month: string; count: number }[]
   monthlyOrderTrend: { month: string; count: number }[]
   listingStatusDistribution: Record<string, number>

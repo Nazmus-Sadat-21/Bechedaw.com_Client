@@ -3,7 +3,7 @@ import type { Condition } from "@/types"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 
-const labels: Record<Condition, string> = {
+export const conditionLabels: Record<Condition, string> = {
   new: "New",
   "like-new": "Like new",
   used: "Used",
@@ -18,7 +18,7 @@ interface ConditionBadgeProps {
 export function ConditionBadge({ condition, className }: ConditionBadgeProps) {
   return (
     <Badge variant="outline" className={cn(className)}>
-      {labels[condition] ?? condition}
+      {conditionLabels[condition] ?? condition}
     </Badge>
   )
 }

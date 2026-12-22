@@ -3,11 +3,12 @@ import type {
   Listing,
   ListingInput,
   ListingStatus,
-  Order,
   Payment,
 } from "@/types"
 
 import { api, result } from "@/services/http"
+import { ordersResult } from "@/services/orders"
+import type { RawOrder } from "@/services/stats"
 import type { PaginatedQuery } from "@/services/public"
 import { toSellerStats, type RawSellerStats } from "@/services/stats"
 
@@ -38,7 +39,7 @@ export const sellerService = {
     ),
 
   getSales: (params: PaginatedQuery) =>
-    result<Order[]>(api.get<ApiResponse<Order[]>>("/seller/sales", { params })),
+    ordersResult(api.get<ApiResponse<RawOrder[]>>("/seller/sales", { params })),
 
   getPayments: (params: PaginatedQuery) =>
     result<Payment[]>(api.get<ApiResponse<Payment[]>>("/seller/payments", { params })),

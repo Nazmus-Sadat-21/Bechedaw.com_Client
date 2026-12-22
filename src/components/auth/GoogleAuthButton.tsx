@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { Loader2 } from "lucide-react"
-import { FaGoogle } from "react-icons/fa6"
+import { FcGoogle } from "react-icons/fc"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -73,11 +73,12 @@ export function GoogleAuthButton({
       size="lg"
       onClick={handleClick}
       disabled={disabled || loading}
+      className="h-13 w-full rounded-full border-bone-300 bg-bone-50 shadow-none hover:border-graphite"
     >
       {loading ? (
         <Loader2 className="animate-spin" aria-hidden="true" />
       ) : (
-        <FaGoogle aria-hidden="true" />
+        <FcGoogle className="size-5" aria-hidden="true" />
       )}
       {loading ? "Connecting to Google..." : label}
     </Button>

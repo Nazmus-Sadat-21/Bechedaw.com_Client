@@ -13,5 +13,5 @@ export const reviewService = {
     result<Review>(api.post<ApiResponse<Review>>("/reviews", payload)),
 
   listMine: () =>
-    result<Review[]>(api.get<ApiResponse<Review[]>>("/reviews/my")),
+    result<Review[]>(api.get<ApiResponse<Review[]>>("/reviews/my", { params: { limit: 50 } })),
 }

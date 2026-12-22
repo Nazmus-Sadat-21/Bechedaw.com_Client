@@ -2,14 +2,12 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation"
-import { ChevronDown, LogOut, Store } from "lucide-react"
-import { toast } from "sonner"
+import { usePathname } from "next/navigation"
+import { Sparkles, Store } from "lucide-react"
 
+import { AccountMenu } from "@/components/layout/AccountMenu"
 import { NotificationBell } from "@/components/notifications/NotificationBell"
 import { Logo } from "@/components/shared/Logo"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
   Breadcrumb,
@@ -19,21 +17,13 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { Separator } from "@/components/ui/separator"
 import {
   Sidebar,
   SidebarContent,
   SidebarGroup,
   SidebarGroupContent,
+  SidebarFooter,
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
@@ -45,9 +35,9 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar"
 import { dashboardNav } from "@/config/dashboard-nav"
-import { clearTokenCache } from "@/lib/api"
-import { authClient } from "@/lib/auth-client"
-import { queryClient } from "@/lib/query-client"
+import { openAssistant } from "@/lib/assistant-events"
+import { useSession } from "@/lib/auth-client"
+import { cn } from "@/lib/utils"
 import type { Role } from "@/types"
 
 export interface ShellUser {
@@ -56,52 +46,52 @@ export interface ShellUser {
   image?: string | null
 }
 
-const roleLabel: Record<Role, string> = { user: "Buyer", seller: "Seller", admin: "Admin" }
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part.charAt(0).toUpperCase())
-    .join("")
-}
-
 function crumbLabel(segment: string) {
   if (/^[a-f0-9]{24}$/i.test(segment)) return "Details"
+  if (["user", "seller", "admin"].includes(segment)) return "Dashboard"
   return segment.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase())
 }
 
 function AppSidebar({ role }: { role: Role }) {
   const pathname = usePathname()
   const { setOpenMobile } = useSidebar()
+  // Nested links such as /listings and /listings/create both match; only the closest one is current.
+  const activeHref = dashboardNav[role]
+    .filter((item) => pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`)))
+    .reduce((closest, item) => (item.href.length > closest.length ? item.href : closest), "")
 
   return (
     <Sidebar>
-      <SidebarHeader className="px-4 py-4">
+      <SidebarHeader className="px-5 pt-6 pb-4">
         <Logo tone="light" />
-        <p className="mono-label text-paper/60">{roleLabel[role]} dashboard</p>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu>
+            <SidebarMenu className="gap-1.5 px-1">
               {dashboardNav[role].map((item) => {
-                const active = item.exact
-                  ? pathname === item.href
-                  : pathname === item.href || pathname.startsWith(`${item.href}/`)
+                const active = item.href === activeHref
                 return (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
                       isActive={active}
+                      aria-current={active ? "page" : undefined}
                       onClick={() => setOpenMobile(false)}
                       render={<Link href={item.href} />}
-                      className={
-                        active
-                          ? "border-l-2 border-ignition bg-paper/10 font-semibold"
-                          : "border-l-2 border-transparent"
-                      }
+                      className={cn(
+                        "group/link h-12 gap-3 rounded-2xl px-2 text-[0.95rem] font-medium text-paper/75 transition-colors hover:bg-ink-800 hover:text-paper",
+                        active &&
+                          "bg-ignition! font-bold text-ink! hover:bg-ignition! hover:text-ink!"
+                      )}
                     >
-                      <item.icon aria-hidden="true" />
+                      <span
+                        className={cn(
+                          "flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors",
+                          active ? "bg-ink text-paper" : "bg-ink-800 text-paper/80 group-hover/link:bg-ink-600"
+                        )}
+                      >
+                        <item.icon aria-hidden="true" />
+                      </span>
                       <span>{item.label}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -111,6 +101,21 @@ function AppSidebar({ role }: { role: Role }) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="p-4">
+        <Link
+          href="/listings"
+          onClick={() => setOpenMobile(false)}
+          className="group/shop relative block overflow-hidden rounded-3xl bg-ink-800 p-4 text-paper transition-colors hover:bg-ink-600"
+        >
+          <span
+            aria-hidden="true"
+            className="absolute -right-6 -bottom-8 size-24 rounded-full bg-ignition transition-transform duration-500 group-hover/shop:scale-125 motion-reduce:transform-none"
+          />
+          <span className="relative block font-display text-lg leading-tight font-extrabold">Back to the shop</span>
+          <span className="relative mt-1 block max-w-32 text-sm text-paper/70">See what was listed today</span>
+          <Store className="absolute right-3 bottom-3 size-6 text-ink" aria-hidden="true" />
+        </Link>
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )
@@ -145,68 +150,6 @@ function DashboardBreadcrumbs() {
   )
 }
 
-function ProfileMenu({ role, user }: { role: Role; user: ShellUser }) {
-  const router = useRouter()
-  const [pending, setPending] = React.useState(false)
-  const base = `/dashboard/${role}`
-
-  async function logout() {
-    setPending(true)
-    try {
-      await authClient.signOut()
-      clearTokenCache()
-      queryClient.clear()
-      toast.success("You have been signed out")
-      router.push("/")
-    } catch {
-      toast.error("Could not sign out. Please try again.")
-    } finally {
-      setPending(false)
-    }
-  }
-
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={<Button variant="ghost" className="h-auto gap-2 px-2 py-1.5" />}
-      >
-        <Avatar className="size-8">
-          {user.image ? <AvatarImage src={user.image} alt={user.name} /> : null}
-          <AvatarFallback className="bg-ignition font-mono text-xs text-ink">
-            {initials(user.name)}
-          </AvatarFallback>
-        </Avatar>
-        <span className="hidden flex-col items-start text-left leading-tight md:flex">
-          <span className="max-w-32 truncate text-sm font-semibold">{user.name}</span>
-          <Badge variant="secondary" className="h-4 px-1.5 text-[10px]">
-            {roleLabel[role]}
-          </Badge>
-        </span>
-        <ChevronDown className="size-4 text-graphite-muted" aria-hidden="true" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuGroup><DropdownMenuLabel className="flex flex-col gap-0.5">
-          <span className="text-sm font-semibold">{user.name}</span>
-          <span className="font-mono text-xs font-normal text-graphite-muted">{user.email}</span>
-        </DropdownMenuLabel></DropdownMenuGroup>
-        <DropdownMenuSeparator />
-        {role !== "admin" ? (
-          <DropdownMenuItem render={<Link href={`${base}/profile`} />}>Profile</DropdownMenuItem>
-        ) : null}
-        <DropdownMenuItem render={<Link href="/" />}>
-          <Store aria-hidden="true" />
-          Back to marketplace
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onClick={logout} disabled={pending}>
-          <LogOut aria-hidden="true" />
-          {pending ? "Signing out..." : "Logout"}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
 export function DashboardShell({
   role,
   user,
@@ -216,20 +159,33 @@ export function DashboardShell({
   user: ShellUser
   children: React.ReactNode
 }) {
+  // The live session wins over the server-rendered user, so profile edits show up at once.
+  const { data: session } = useSession()
+
   return (
     <SidebarProvider>
       <AppSidebar role={role} />
       <SidebarInset className="min-w-0 bg-bone">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-bone-300 bg-bone/90 px-3 backdrop-blur md:px-5">
+        <header className="sticky top-2 z-20 mx-2 mt-2 flex h-14 items-center gap-2 rounded-2xl border border-bone-300 bg-bone-50/90 px-2 shadow-brand backdrop-blur-xl md:mx-4 md:px-3">
           <SidebarTrigger aria-label="Toggle sidebar" />
-          <Separator orientation="vertical" className="mx-1 h-5" />
+          <Separator orientation="vertical" className="mx-1 h-5! self-center!" />
           <DashboardBreadcrumbs />
           <div className="ml-auto flex items-center gap-1">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={openAssistant}
+              aria-label="Ask the assistant"
+              className="rounded-xl px-3 shadow-none"
+            >
+              <Sparkles aria-hidden="true" />
+              <span className="hidden md:inline">Ask AI</span>
+            </Button>
             <NotificationBell />
-            <ProfileMenu role={role} user={user} />
+            <AccountMenu role={role} user={session?.user ?? user} inDashboard />
           </div>
         </header>
-        <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 md:p-6">{children}</div>
+        <div className="flex min-w-0 flex-1 flex-col gap-6 p-4 pt-6 md:p-6 md:pt-8">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   )

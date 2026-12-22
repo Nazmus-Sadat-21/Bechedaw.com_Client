@@ -2,25 +2,58 @@
 
 import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Wallet } from "lucide-react"
+import { Package, ReceiptText, Wallet } from "lucide-react"
 
 import { DataTable, type Column } from "@/components/dashboard/DataTable"
 import { FilterBar } from "@/components/dashboard/FilterBar"
+import { ItemCell } from "@/components/dashboard/ItemCell"
 import { StatCard } from "@/components/dashboard/StatCard"
+import { IconAction } from "@/components/shared/IconAction"
 import { StatusBadge } from "@/components/shared/StatusBadge"
 import { formatCurrency, formatDate, shortOrderId } from "@/lib/format"
 import { adminService } from "@/services/admin"
 import type { Payment } from "@/types"
 
 const columns: Column<Payment>[] = [
-  { header: "Transaction", cell: (p) => <span className="font-mono text-xs">{p.transactionId}</span> },
-  { header: "Order", cell: (p) => <span className="font-mono text-xs">{shortOrderId(p.orderId)}</span> },
-  { header: "Buyer", cell: (p) => <span className="text-xs">{p.buyer?.name ?? "—"}</span> },
-  { header: "Seller", cell: (p) => <span className="text-xs">{p.seller?.name ?? "—"}</span> },
-  { header: "Amount", cell: (p) => <span className="font-mono">{formatCurrency(p.amount)}</span> },
+  {
+    header: "Transaction",
+    primary: true,
+    cell: (p) => (
+      <ItemCell
+        image={p.order?.listingSnapshot?.image}
+        title={p.order?.listingSnapshot?.title ?? `Order ${shortOrderId(p.orderId)}`}
+        detail={<span className="break-all">{p.transactionId}</span>}
+      />
+    ),
+  },
+  {
+    header: "Paid by",
+    cell: (p) => (
+      <span className="block @max-4xl:text-right">
+        <span className="block font-semibold">{p.buyer?.name ?? p.order?.shippingAddress?.fullName ?? "Unknown"}</span>
+        <span className="block text-sm text-graphite-muted">Order {shortOrderId(p.orderId)}</span>
+      </span>
+    ),
+  },
+  { header: "Amount", cell: (p) => <span className="font-display text-base font-bold tabular-nums">{formatCurrency(p.amount)}</span> },
   { header: "Method", cell: (p) => <span className="capitalize">{p.method}</span> },
   { header: "Status", cell: (p) => <StatusBadge status={p.status} kind="transaction" /> },
-  { header: "Date", cell: (p) => <span className="whitespace-nowrap text-xs">{formatDate(p.createdAt)}</span> },
+  { header: "Date", cell: (p) => <span className="text-graphite-muted">{formatDate(p.createdAt)}</span> },
+  {
+    header: "Actions",
+    cell: (p) => {
+      const receipt = p.gatewayResponse?.receiptUrl
+      return receipt?.startsWith("https://") ? (
+        <IconAction
+          label="Open receipt"
+          icon={<ReceiptText aria-hidden="true" />}
+          onClick={() => window.open(receipt, "_blank", "noopener")}
+        />
+      ) : (
+        <span className="text-sm text-graphite-muted">No receipt</span>
+      )
+    },
+  },
 ]
 
 export function AdminTransactions() {
@@ -36,8 +69,9 @@ export function AdminTransactions() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total revenue" value={formatCurrency(stats.data?.totals.revenue ?? 0)} icon={<Wallet className="size-4" />} loading={stats.isPending} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <StatCard highlight label="Total revenue" value={formatCurrency(stats.data?.totals.revenue ?? 0)} icon={<Wallet />} loading={stats.isPending} />
+        <StatCard label="Orders" value={stats.data?.totals.orders ?? 0} icon={<Package />} loading={stats.isPending} />
       </div>
       <FilterBar
         search={search}

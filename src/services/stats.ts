@@ -6,7 +6,8 @@ import type { AdminStats, ListingStatus, Order, Review, SellerStats, UserStats }
  */
 type Month<T extends string> = { month: string } & Record<T, number>
 
-type RawOrder = Omit<Order, "listing"> & {
+/** Orders keep a snapshot of the listing instead of a `listing` object. */
+export type RawOrder = Omit<Order, "listing"> & {
   listing?: Order["listing"]
   listingId: string
   listingSnapshot?: { title: string; image?: string; price: number }
@@ -47,7 +48,7 @@ export interface RawUserStats {
 }
 
 /** Stats endpoints return stored orders, which carry a listing snapshot instead of `listing`. */
-function toOrder({ listingId, listingSnapshot, ...order }: RawOrder): Order {
+export function toOrder({ listingId, listingSnapshot, ...order }: RawOrder): Order {
   return {
     ...order,
     listing: order.listing ?? {
@@ -71,6 +72,7 @@ export function toAdminStats(raw: RawAdminStats): AdminStats {
     },
     listingStatusDistribution: listings,
     monthlyListingTrend: raw.monthlyListings,
+    monthlyRevenue: raw.monthlyOrders.map(({ month, revenue }) => ({ month, amount: revenue })),
     monthlyOrderTrend: raw.monthlyOrders.map(({ month, orders }) => ({ month, count: orders })),
     popularCategories: raw.popularCategories.map((c) => ({ name: c.name, count: c.listings })),
     applicationApprovalTrend: raw.approvalTrend.map(({ month, approved }) => ({ month, count: approved })),

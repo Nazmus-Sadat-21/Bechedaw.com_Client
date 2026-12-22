@@ -23,10 +23,10 @@ export function ChartCard({
   children: ReactElement
 }) {
   return (
-    <section className={`flex flex-col gap-3 rounded-xl border border-bone-300 bg-bone-50 p-4 ${className ?? ""}`}>
+    <section className={`flex flex-col gap-4 rounded-3xl border border-bone-300 bg-bone-50 p-5 shadow-brand md:p-6 ${className ?? ""}`}>
       <div>
-        <h2 className="text-base font-extrabold">{title}</h2>
-        {description ? <p className="text-xs text-graphite-muted">{description}</p> : null}
+        <h2 className="text-xl md:text-xl">{title}</h2>
+        {description ? <p className="mt-1 text-sm text-graphite-muted">{description}</p> : null}
       </div>
       {loading ? (
         <Skeleton className="h-56 w-full" />

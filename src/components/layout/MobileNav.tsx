@@ -53,8 +53,8 @@ export function MobileNav() {
                 href={link.href}
                 onClick={() => setOpen(false)}
                 className={cn(
-                  "rounded-lg px-3 py-3 text-sm font-semibold text-graphite transition-colors hover:bg-bone-200",
-                  active && "bg-ignition-100"
+                  "rounded-xl px-3 py-3 font-display text-2xl font-extrabold tracking-[-0.03em] text-graphite transition-colors hover:bg-bone-200",
+                  active && "bg-bone-200 underline decoration-ignition decoration-[3px] underline-offset-[6px]"
                 )}
               >
                 {link.label}
@@ -63,7 +63,6 @@ export function MobileNav() {
           })}
         </nav>
         <div className="px-4">
-          <p className="mono-label mb-2 text-graphite-muted">Find something</p>
           <SearchBar onNavigate={() => setOpen(false)} />
         </div>
         {!isPending && !isAuthenticated ? (
@@ -77,8 +76,8 @@ export function MobileNav() {
           </div>
         ) : null}
         <div className="mt-auto border-t border-bone-200 p-4">
-          <p className="font-mono text-xs text-graphite-muted">
-            Verified · Moderated · Secure
+          <p className="text-sm text-graphite-muted">
+            Verified sellers, moderated listings, secure payments
           </p>
         </div>
       </SheetContent>

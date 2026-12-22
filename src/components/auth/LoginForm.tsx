@@ -1,14 +1,15 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { Loader2, ShieldAlert } from "lucide-react"
+import { Loader2, ShieldAlert, ShieldCheck, ShoppingBag, Store } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { AuthHeading, AuthShell, OrDivider } from "@/components/auth/AuthShell"
+import { WelcomeTag } from "@/components/auth/HangTag"
 import { GoogleAuthButton, describeOAuthError } from "@/components/auth/GoogleAuthButton"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { PasswordInput } from "@/components/auth/PasswordInput"
@@ -20,16 +21,19 @@ import { loginSchema, type LoginValues } from "@/validators/auth"
 const demoAccounts = [
   {
     label: "Admin",
+    icon: ShieldCheck,
     email: process.env.NEXT_PUBLIC_DEMO_ADMIN_EMAIL,
     password: process.env.NEXT_PUBLIC_DEMO_ADMIN_PASSWORD,
   },
   {
     label: "Seller",
+    icon: Store,
     email: process.env.NEXT_PUBLIC_DEMO_SELLER_EMAIL,
     password: process.env.NEXT_PUBLIC_DEMO_SELLER_PASSWORD,
   },
   {
-    label: "User",
+    label: "Buyer",
+    icon: ShoppingBag,
     email: process.env.NEXT_PUBLIC_DEMO_USER_EMAIL,
     password: process.env.NEXT_PUBLIC_DEMO_USER_PASSWORD,
   },
@@ -85,18 +89,8 @@ export function LoginForm({ redirectTo, banned, googleEnabled, oauthError }: Log
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2">
-        <p className="font-mono text-xs tracking-widest text-ignition-600 uppercase dark:text-ignition">
-          Welcome back
-        </p>
-        <h1 className="text-3xl leading-tight font-black tracking-[-0.03em] sm:text-4xl">
-          Log in to Bechedaw
-        </h1>
-        <p className="text-sm text-graphite-muted sm:text-base">
-          Enter your details to pick up where you left off.
-        </p>
-      </header>
+    <AuthShell page="login" tag={<WelcomeTag />}>
+      <AuthHeading title="Log in" text="Pick up where you left off." />
 
       {banned ? (
         <Alert variant="destructive">
@@ -120,6 +114,8 @@ export function LoginForm({ redirectTo, banned, googleEnabled, oauthError }: Log
               id="email"
               type="email"
               autoComplete="email"
+              placeholder="you@example.com"
+              className="h-12 rounded-xl px-4"
               aria-invalid={!!errors.email}
               {...register("email")}
             />
@@ -130,12 +126,13 @@ export function LoginForm({ redirectTo, banned, googleEnabled, oauthError }: Log
             <PasswordInput
               id="password"
               autoComplete="current-password"
+              className="h-12 rounded-xl px-4"
               aria-invalid={!!errors.password}
               {...register("password")}
             />
             <FieldError errors={[errors.password]} />
           </Field>
-          <Button type="submit" size="lg" disabled={isSubmitting || socialLoading}>
+          <Button type="submit" size="lg" disabled={isSubmitting || socialLoading} className="h-13 rounded-full">
             {isSubmitting ? <Loader2 className="animate-spin" aria-hidden="true" /> : null}
             {isSubmitting ? "Logging in..." : "Log in"}
           </Button>
@@ -144,11 +141,7 @@ export function LoginForm({ redirectTo, banned, googleEnabled, oauthError }: Log
 
       {googleEnabled ? (
         <>
-          <div className="flex items-center gap-3 text-xs text-graphite-muted" aria-hidden="true">
-            <span className="h-px flex-1 bg-border" />
-            or
-            <span className="h-px flex-1 bg-border" />
-          </div>
+          <OrDivider />
           <GoogleAuthButton
             label="Log in with Google"
             callbackURL={target ?? "/dashboard"}
@@ -164,38 +157,28 @@ export function LoginForm({ redirectTo, banned, googleEnabled, oauthError }: Log
       ) : null}
 
       {demoAccounts.length > 0 ? (
-        <div className="flex flex-col gap-2 rounded-lg border border-dashed border-bone-300 p-3">
-          <p className="font-mono text-xs uppercase tracking-widest text-graphite-muted">
-            Demo accounts
+        <div>
+          <p className="mb-3 text-center text-sm text-graphite-muted">
+            Just looking around? Fill in a demo account.
           </p>
-          <div className="flex flex-wrap gap-2">
-            {demoAccounts.map((account) => (
-              <Button
-                key={account.label}
+          <div className="grid grid-cols-3 gap-2">
+            {demoAccounts.map(({ label, icon: Icon, email, password }) => (
+              <button
+                key={label}
                 type="button"
-                variant="outline"
-                size="sm"
                 onClick={() => {
-                  setValue("email", account.email ?? "", { shouldValidate: true })
-                  setValue("password", account.password ?? "", { shouldValidate: true })
+                  setValue("email", email ?? "", { shouldValidate: true })
+                  setValue("password", password ?? "", { shouldValidate: true })
                 }}
+                className="flex h-12 items-center justify-center gap-2 rounded-xl bg-bone-200/70 text-sm font-semibold transition-colors hover:bg-graphite hover:text-bone"
               >
-                {account.label}
-              </Button>
+                <Icon className="size-4" aria-hidden="true" />
+                {label}
+              </button>
             ))}
           </div>
         </div>
       ) : null}
-
-      <p className="text-center text-sm text-graphite-muted">
-        New to Bechedaw?{" "}
-        <Link
-          href="/register"
-          className="font-semibold text-graphite underline decoration-ignition underline-offset-4"
-        >
-          Create an account
-        </Link>
-      </p>
-    </div>
+    </AuthShell>
   )
 }

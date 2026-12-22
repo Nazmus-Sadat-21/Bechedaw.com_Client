@@ -1,18 +1,18 @@
-﻿"use client"
+"use client"
 
 import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ArrowLeft, ShieldCheck } from "lucide-react"
+import { ArrowLeft, Lock, ShieldCheck } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 
 import { ProcessingScreen } from "@/components/shared/ProcessingScreen"
 import { Container } from "@/components/shared/Container"
+import { Barcode } from "@/components/shared/Barcode"
 import { Logo } from "@/components/shared/Logo"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -20,10 +20,14 @@ import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { apiError, apiErrorCode, apiFieldErrors } from "@/lib/api"
 import { formatCurrency } from "@/lib/format"
+import { cn } from "@/lib/utils"
 import { orderService } from "@/services/orders"
 import { paymentService } from "@/services/payments"
 import type { Listing } from "@/types"
 import { shippingAddressSchema, type ShippingAddressValues } from "@/validators/dashboard"
+
+const steps = ["Delivery", "Payment", "Done"]
+const inputClass = "h-12 rounded-xl px-4"
 
 interface CheckoutViewProps {
   listing: Listing
@@ -118,113 +122,126 @@ export function CheckoutView({ listing, buyerId, buyerName }: CheckoutViewProps)
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <Logo />
           <Link href={`/listings/${listing._id}`} className="inline-flex items-center gap-2 text-sm text-graphite-muted underline decoration-ignition underline-offset-4">
-            <ArrowLeft aria-hidden="true" /> Back to listing
+            <ArrowLeft className="size-4" aria-hidden="true" /> Back to listing
           </Link>
         </div>
 
-        <div className="mb-8 flex flex-col gap-2">
-          <p className="mono-label text-graphite-muted">UC-22 / UC-23 A� Secure checkout</p>
-          <h1 className="font-display text-3xl font-black tracking-[-0.03em] text-graphite md:text-4xl">
-            Where should we send it?
-          </h1>
-          <p className="max-w-2xl text-sm text-graphite-muted md:text-base">
-            Confirm your delivery details. Payment happens on Stripe, and Bechedaw never sees your card details.
+        <ol className="mb-8 flex items-center gap-2 text-sm font-semibold sm:gap-3" aria-label="Checkout steps">
+          {steps.map((step, index) => (
+            <li
+              key={step}
+              aria-current={index === 0 ? "step" : undefined}
+              className={cn("flex items-center gap-2 sm:gap-3", index > 0 && "text-graphite-muted")}
+            >
+              {index > 0 ? (
+                <span aria-hidden="true" className="w-4 border-t-2 border-dashed border-bone-300 sm:w-12" />
+              ) : null}
+              <span
+                className={cn(
+                  "flex size-8 items-center justify-center rounded-full",
+                  index === 0 ? "bg-ignition text-ink" : "bg-bone-200"
+                )}
+              >
+                {index + 1}
+              </span>
+              {step}
+            </li>
+          ))}
+        </ol>
+
+        <div className="mb-10">
+          <h1 className="display-wide text-4xl sm:text-5xl md:text-5xl lg:text-6xl">Where should we send it?</h1>
+          <p className="mt-4 max-w-xl text-lg text-graphite-muted">
+            Add your delivery details, then pay on Stripe. Bechedaw never sees your card.
           </p>
         </div>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-14">
           <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate
-            className="flex flex-col gap-5 rounded-xl border border-bone-300 bg-bone-50 p-4 md:p-6"
+            className="flex flex-col gap-6 rounded-[2rem] border border-bone-300 bg-bone-50 p-5 shadow-brand sm:p-8"
           >
             <div>
-              <h2 className="text-lg font-black tracking-[-0.02em] text-graphite">Shipping information</h2>
-              <p className="mt-1 text-sm text-graphite-muted">Use the name and phone number where the seller can reach you.</p>
+              <h2 className="text-2xl md:text-3xl">Delivery details</h2>
+              <p className="mt-2 text-graphite-muted">Use the name and phone number where the seller can reach you.</p>
             </div>
 
             <FieldGroup>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field data-invalid={!!errors.fullName}>
                   <FieldLabel htmlFor="fullName">Full name</FieldLabel>
-                  <Input id="fullName" autoComplete="name" aria-invalid={!!errors.fullName} {...register("fullName")} />
+                  <Input className={inputClass} id="fullName" autoComplete="name" aria-invalid={!!errors.fullName} {...register("fullName")} />
                   <FieldError errors={[errors.fullName]} />
                 </Field>
                 <Field data-invalid={!!errors.phone}>
                   <FieldLabel htmlFor="phone">Phone</FieldLabel>
-                  <Input id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" aria-invalid={!!errors.phone} {...register("phone")} />
+                  <Input className={inputClass} id="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="01XXXXXXXXX" aria-invalid={!!errors.phone} {...register("phone")} />
                   <FieldError errors={[errors.phone]} />
                 </Field>
               </div>
 
               <Field data-invalid={!!errors.address}>
                 <FieldLabel htmlFor="address">Street address</FieldLabel>
-                <Textarea id="address" rows={3} autoComplete="street-address" aria-invalid={!!errors.address} {...register("address")} />
+                <Textarea className="rounded-xl px-4 py-3" id="address" rows={3} autoComplete="street-address" aria-invalid={!!errors.address} {...register("address")} />
                 <FieldError errors={[errors.address]} />
               </Field>
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field data-invalid={!!errors.city}>
                   <FieldLabel htmlFor="city">City</FieldLabel>
-                  <Input id="city" autoComplete="address-level2" aria-invalid={!!errors.city} {...register("city")} />
+                  <Input className={inputClass} id="city" autoComplete="address-level2" aria-invalid={!!errors.city} {...register("city")} />
                   <FieldError errors={[errors.city]} />
                 </Field>
                 <Field data-invalid={!!errors.postalCode}>
                   <FieldLabel htmlFor="postalCode">Postal code <span className="text-graphite-muted">(optional)</span></FieldLabel>
-                  <Input id="postalCode" autoComplete="postal-code" aria-invalid={!!errors.postalCode} {...register("postalCode")} />
+                  <Input className={inputClass} id="postalCode" autoComplete="postal-code" aria-invalid={!!errors.postalCode} {...register("postalCode")} />
                   <FieldError errors={[errors.postalCode]} />
                 </Field>
               </div>
             </FieldGroup>
 
-            <Alert className="border-bone-300 bg-bone">
-              <ShieldCheck aria-hidden="true" />
-              <AlertDescription>
-                Your payment is protected. The seller only ships after the backend confirms your payment.
-              </AlertDescription>
-            </Alert>
+            <p className="flex gap-3 rounded-2xl bg-bone-200/60 p-4 text-sm">
+              <ShieldCheck className="size-5 shrink-0 text-ignition" aria-hidden="true" />
+              The seller ships your item only after your payment is confirmed.
+            </p>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button type="submit" size="lg" disabled={isSubmitting || redirecting} className="w-full sm:w-auto">
-                {isSubmitting || redirecting ? <Spinner aria-hidden="true" /> : null}
-                {isSubmitting ? "Creating order..." : "Continue to secure payment"}
-              </Button>
-              <p className="font-mono text-xs text-graphite-muted">NO CARD DATA IS STORED ON BECHEDAW</p>
-            </div>
+            <Button
+              type="submit"
+              size="lg"
+              disabled={isSubmitting || redirecting}
+              className="h-14 w-full rounded-full text-lg"
+            >
+              {isSubmitting || redirecting ? <Spinner aria-hidden="true" /> : <Lock aria-hidden="true" />}
+              {isSubmitting ? "Creating order..." : "Continue to payment"}
+            </Button>
           </form>
 
-          <aside className="h-fit rounded-xl bg-graphite p-5 text-bone shadow-brand lg:sticky lg:top-6">
-            <p className="font-mono text-xs uppercase tracking-widest text-bone/60">Order summary</p>
-            <div className="mt-4 flex gap-4">
-              <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-lg bg-graphite-800">
+          <aside aria-label="Order summary" className="order-first drop-shadow-xl lg:sticky lg:top-6 lg:order-none lg:rotate-1">
+            {/* The order summary is printed on a shop hang tag. */}
+            <div className="hang-tag flex flex-col bg-bone-50 px-6 pt-20 pb-7 text-ink sm:px-8 dark:bg-paper">
+              <div className="relative aspect-[2/1] w-full overflow-hidden rounded-2xl bg-ink lg:aspect-[4/3]">
                 {image ? (
-                  <Image src={image} alt={listing.title} fill sizes="96px" className="object-cover" />
+                  <Image src={image} alt={listing.title} fill preload sizes="(min-width: 1024px) 20rem, 90vw" className="object-cover" />
                 ) : null}
               </div>
-              <div className="min-w-0 flex-1">
-                <h2 className="line-clamp-2 text-sm font-bold">{listing.title}</h2>
-                <p className="mt-1 font-mono text-xs text-bone/60">{listing.location}</p>
-              </div>
+              <h2 className="mt-5 line-clamp-2 text-xl text-ink md:text-xl">{listing.title}</h2>
+              <p className="mt-1 text-sm text-ink/70">
+                {listing.seller ? `Sold by ${listing.seller.name}, ` : ""}
+                {listing.location}
+              </p>
+              <dl className="mt-5 flex flex-col gap-3 border-t-2 border-dashed border-ink/25 pt-5">
+                <div className="flex justify-between gap-4 text-sm">
+                  <dt className="text-ink/70">Item price</dt>
+                  <dd className="font-semibold tabular-nums">{formatCurrency(listing.price)}</dd>
+                </div>
+                <div className="flex flex-wrap items-end justify-between gap-x-4">
+                  <dt className="font-semibold">You pay</dt>
+                  <dd className="display-wide text-4xl tabular-nums">{formatCurrency(listing.price)}</dd>
+                </div>
+              </dl>
+              <Barcode className="mt-6" />
             </div>
-            <dl className="mt-6 space-y-3 border-t border-graphite-600 pt-5 text-sm">
-              <div className="flex justify-between gap-4">
-                <dt className="text-bone/60">Item price</dt>
-                <dd className="font-mono">{formatCurrency(listing.price)}</dd>
-              </div>
-              <div className="flex justify-between gap-4">
-                <dt className="text-bone/60">Service fee</dt>
-                <dd className="font-mono">Calculated by Stripe</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-4 border-t border-graphite-600 pt-4">
-                <dt className="font-semibold">Total due</dt>
-                <dd className="font-mono text-2xl font-semibold text-bone underline decoration-ignition decoration-2 underline-offset-4">
-                  {formatCurrency(listing.price)}
-                </dd>
-              </div>
-            </dl>
-            <p className="mt-5 text-xs leading-relaxed text-bone/60">
-              The final amount is read from the order in our database when the payment session is created. Changing the displayed price changes nothing.
-            </p>
           </aside>
         </div>
       </Container>

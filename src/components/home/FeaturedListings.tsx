@@ -11,9 +11,10 @@ import { ErrorState } from "@/components/shared/ErrorState"
 import { SectionHeading } from "@/components/shared/SectionHeading"
 import { buttonVariants } from "@/components/ui/button"
 import { Stagger, StaggerItem } from "@/components/motion/Stagger"
+import { cn } from "@/lib/utils"
 import { publicService } from "@/services/public"
 
-const gridClass = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+const gridClass = "grid gap-4 lg:gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
 
 export function FeaturedListings() {
   const { data, isPending, isError, refetch } = useQuery({
@@ -23,13 +24,12 @@ export function FeaturedListings() {
 
   return (
     <section className="py-16 md:py-24">
-      <Container className="flex flex-col gap-8">
+      <Container className="flex flex-col gap-10">
         <SectionHeading
-          eyebrow="Featured"
           title="Fresh finds worth a look"
           description="Hand-picked listings from verified sellers."
           action={
-            <Link href="/listings" className={buttonVariants({ variant: "outline" })}>
+            <Link href="/listings" className={cn(buttonVariants({ variant: "outline", size: "lg" }), "rounded-full shadow-none")}>
               Browse all
             </Link>
           }

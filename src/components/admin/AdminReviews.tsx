@@ -2,10 +2,12 @@
 
 import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
+import { Trash2 } from "lucide-react"
 
 import { useAdminMutation } from "@/components/admin/useAdminMutation"
 import { DataTable, type Column } from "@/components/dashboard/DataTable"
-import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
+import { PersonCell } from "@/components/dashboard/PersonCell"
+import { ConfirmIconAction } from "@/components/shared/ConfirmIconAction"
 import { Rating } from "@/components/shared/Rating"
 import { formatDate } from "@/lib/format"
 import { adminService } from "@/services/admin"
@@ -20,20 +22,26 @@ export function AdminReviews() {
   const remove = useAdminMutation((id: string) => adminService.deleteReview(id), "Review removed")
 
   const columns: Column<Review>[] = [
-    { header: "Reviewer", cell: (r) => <span className="font-medium">{r.reviewer?.name ?? "—"}</span> },
-    { header: "Listing", cell: (r) => <span className="line-clamp-1 max-w-40 text-xs">{r.listing?.title ?? "—"}</span> },
-    { header: "Rating", cell: (r) => <Rating value={r.rating} size="sm" /> },
-    { header: "Comment", cell: (r) => <span className="line-clamp-2 max-w-72 text-xs">{r.comment}</span> },
-    { header: "Date", cell: (r) => <span className="whitespace-nowrap text-xs">{formatDate(r.createdAt)}</span> },
+    {
+      header: "Reviewer",
+      primary: true,
+      cell: (r) => <PersonCell image={r.reviewer?.image} name={r.reviewer?.name ?? "Deleted account"} detail={formatDate(r.createdAt)} />,
+    },
+    { header: "Rating", cell: (r) => <Rating value={r.rating} /> },
+    {
+      header: "Review",
+      cell: (r) => <span className="line-clamp-3 max-w-md whitespace-normal @max-4xl:text-right">{r.comment}</span>,
+    },
+    { header: "Seller", cell: (r) => <span className="font-semibold whitespace-normal">{r.seller?.businessName ?? r.seller?.name ?? "Deleted account"}</span> },
     {
       header: "Actions",
       cell: (r) => (
-        <ConfirmDialog
-          trigger="Remove"
-          triggerSize="sm"
+        <ConfirmIconAction
+          label="Remove review"
+          icon={<Trash2 aria-hidden="true" />}
+          tone="danger"
           title="Remove this review?"
           description="The review will be permanently deleted."
-          confirmLabel="Remove"
           pending={remove.isPending}
           onConfirm={async () => { await remove.mutateAsync(r._id) }}
         />

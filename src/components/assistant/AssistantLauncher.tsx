@@ -2,11 +2,14 @@
 
 import * as React from "react"
 import dynamic from "next/dynamic"
-import { Bot } from "lucide-react"
+import { usePathname } from "next/navigation"
+import { Sparkles } from "lucide-react"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
+import { onOpenAssistant } from "@/lib/assistant-events"
+import { cn } from "@/lib/utils"
 
 // Loaded only when the user opens (or hovers) the assistant so its chat UI and
 // dependencies stay out of the initial bundle for every route.
@@ -27,11 +30,16 @@ const AssistantWidget = dynamic(() => loadAssistant().then((m) => m.AssistantWid
 })
 
 export function AssistantLauncher() {
+  const pathname = usePathname()
+  // On phones the button would sit on top of the login and register forms.
+  const onAuthPage = pathname === "/login" || pathname === "/register"
+  // Dashboards open the assistant from their header, so it never covers table actions or pagination.
+  const inDashboard = pathname.startsWith("/dashboard")
   const [open, setOpen] = React.useState(false)
   const [mounted, setMounted] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
 
-  async function openAssistant() {
+  const openAssistant = React.useCallback(async () => {
     if (mounted) {
       setOpen(true)
       return
@@ -46,26 +54,37 @@ export function AssistantLauncher() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [mounted, setOpen])
+
+  React.useEffect(() => onOpenAssistant(() => void openAssistant()), [openAssistant])
 
   return (
     <>
       <Button
         type="button"
-        size="icon-lg"
         aria-label="Open Bechedaw Assistant"
         aria-expanded={open}
         onMouseEnter={preloadAssistant}
         onFocus={preloadAssistant}
         onClick={() => void openAssistant()}
         disabled={loading}
-        className="fixed right-4 bottom-4 z-40 size-14 rounded-full bg-ignition text-ink shadow-lg hover:bg-ignition-600"
+        className={cn(
+          "group fixed right-4 bottom-4 z-40 h-14 min-w-14 gap-0 rounded-full border-2 border-bone-50 bg-ignition px-4 text-ink shadow-xl hover:bg-ignition-600 md:right-6 md:bottom-6",
+          onAuthPage && "max-lg:hidden",
+          inDashboard && "hidden",
+          open && "pointer-events-none opacity-0"
+        )}
       >
         {loading ? (
           <Spinner className="size-6" aria-hidden="true" />
         ) : (
-          <Bot className="size-6" aria-hidden="true" />
+          <Sparkles className="size-6" aria-hidden="true" />
         )}
+        <span className="grid grid-cols-[0fr] transition-[grid-template-columns] duration-300 group-hover:grid-cols-[1fr] group-focus-visible:grid-cols-[1fr] motion-reduce:transition-none">
+          <span className="overflow-hidden">
+            <span className="block pl-2 text-base">Ask Bechedaw</span>
+          </span>
+        </span>
       </Button>
       {mounted ? <AssistantWidget open={open} onOpenChange={setOpen} /> : null}
     </>

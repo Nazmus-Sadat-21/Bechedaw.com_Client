@@ -1,10 +1,13 @@
-﻿import type { Metadata } from "next"
-import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react"
+import type { Metadata } from "next"
+import Image from "next/image"
+import { Clock, Mail, MapPin, Phone } from "lucide-react"
 
+import { AskAssistantButton } from "@/components/assistant/AskAssistantButton"
 import { ContactForm } from "@/components/contact/ContactForm"
 import { Reveal } from "@/components/motion/Reveal"
 import { Container } from "@/components/shared/Container"
 import { SectionHeading } from "@/components/shared/SectionHeading"
+import { unsplash } from "@/config/images"
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -43,166 +46,112 @@ const contactDetails = [
   },
 ]
 
-const topics = [
-  "Order or payment issue",
-  "Listing or seller question",
-  "Report a problem",
-  "Account & verification help",
-]
+const mapsUrl = "https://maps.google.com/?q=Dhaka,Bangladesh"
 
 export default function ContactPage() {
   return (
     <main>
-      <section className="border-b border-bone-200 bg-bone-50 py-16 md:py-24">
-        <Container className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end">
-          <Reveal className="flex flex-col gap-5">
-            <p className="mono-label flex items-center gap-2 text-graphite-muted">
-              <span className="h-0.5 w-6 bg-ignition" aria-hidden="true" />
-              Contact
-            </p>
-            <h1 className="max-w-2xl">
-              Let&apos;s sort it{" "}
-              <span className="underline decoration-ignition decoration-4 underline-offset-4">
-                out.
-              </span>
+      <section className="px-2 pt-2 md:px-4 md:pt-3">
+        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2rem] border border-ink-600/60 bg-ink text-paper md:rounded-[2.5rem]">
+          <Image
+            src={unsplash("photo-1586769852044-692d6e3703f0", 1600)}
+            alt=""
+            fill
+            preload
+            sizes="(min-width: 1280px) 1280px, 100vw"
+            className="object-cover object-[center_15%]"
+          />
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 bg-linear-to-t from-ink via-ink/80 to-ink/40 lg:bg-linear-to-r lg:from-ink lg:via-ink/85 lg:to-ink/10"
+          />
+          <Reveal className="relative flex max-w-3xl flex-col gap-6 px-6 pt-28 pb-14 sm:px-10 lg:py-28 lg:pl-14">
+            <h1 className="display-wide text-[2.6rem] text-paper sm:text-6xl lg:text-7xl">
+              Tell us what happened.
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-graphite-muted md:text-lg">
-              Questions about an order, a listing, or your account? Send us a note and a real person
-              from the Bechedaw team will get back to you.
+            <p className="max-w-lg text-lg leading-relaxed text-paper/80">
+              Questions about an order, a listing or your account? A real person on our team reads
+              every message and replies within one business day.
             </p>
           </Reveal>
-          <Reveal delay={0.1} className="grid grid-cols-2 gap-3 sm:gap-4">
-            {[
-              { value: "1", unit: "business day", label: "Typical reply" },
-              { value: "7", unit: "days a week", label: "Messages open" },
-            ].map((item) => (
-              <div key={item.label} className="rounded-2xl border border-bone-300 bg-bone p-5">
-                <p className="font-display text-4xl font-black leading-none tracking-[-0.04em] text-graphite sm:text-5xl">
-                  {item.value}
-                  <span className="text-ignition">.</span>
-                </p>
-                <p className="mt-2 font-mono text-[11px] uppercase tracking-widest text-graphite-muted">
-                  {item.unit}
-                </p>
-                <p className="mt-3 text-sm text-graphite-muted">{item.label}</p>
-              </div>
-            ))}
-          </Reveal>
-        </Container>
+        </div>
       </section>
 
-      <section className="py-16 md:py-24">
-        <Container className="grid gap-8 lg:grid-cols-12 lg:items-start">
-          <Reveal className="lg:col-span-7">
-            <div className="surface-card p-6 md:p-8">
-              <div className="mb-6 flex items-start justify-between gap-4 border-b border-bone-200 pb-6">
-                <div>
-                  <p className="mono-label text-graphite-muted">Send a message</p>
-                  <h2 className="mt-2 text-2xl font-black tracking-[-0.02em] md:text-3xl">
-                    How can we help?
-                  </h2>
-                </div>
-                <span className="hidden size-11 shrink-0 items-center justify-center rounded-xl bg-ignition/15 text-graphite sm:flex">
-                  <MessageCircle className="size-5" aria-hidden="true" />
-                </span>
-              </div>
-              <ContactForm />
-            </div>
+      <section className="py-12 md:py-20">
+        <Container className="grid gap-6 lg:grid-cols-12 lg:items-start">
+          <Reveal className="rounded-[2rem] border border-bone-300 bg-bone-50 p-6 shadow-brand sm:p-8 md:p-10 lg:col-span-7">
+            <h2 className="text-3xl md:text-4xl">Send a message</h2>
+            <p className="mt-2 mb-8 text-graphite-muted">
+              For a faster answer, include your order ID, the listing link or the email on your account.
+            </p>
+            <ContactForm />
           </Reveal>
 
           <div className="flex flex-col gap-6 lg:col-span-5">
-            <Reveal delay={0.05}>
-              <div className="surface-card p-6 md:p-8">
-                <p className="mono-label text-graphite-muted">Contact details</p>
-                <ul className="mt-5 flex flex-col divide-y divide-bone-200">
-                  {contactDetails.map(({ icon: Icon, label, value, href, note }) => (
-                    <li key={label} className="flex gap-4 py-4 first:pt-0 last:pb-0">
-                      <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-lg bg-bone-200 text-graphite">
-                        <Icon className="size-4" aria-hidden="true" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="mono-label text-graphite-muted">{label}</p>
-                        {href ? (
-                          <a
-                            href={href}
-                            className="mt-1 block text-sm font-semibold text-graphite underline decoration-ignition/50 underline-offset-4 transition-colors hover:decoration-ignition"
-                            target={href.startsWith("http") ? "_blank" : undefined}
-                            rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
-                          >
-                            {value}
-                          </a>
-                        ) : (
-                          <p className="mt-1 text-sm font-semibold text-graphite">{value}</p>
-                        )}
-                        <p className="mt-1 text-xs text-graphite-muted">{note}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <Reveal delay={0.05} className="px-2 sm:px-4">
+              <h2 className="text-2xl md:text-3xl">Reach us directly</h2>
+              <ul className="mt-4 flex flex-col">
+                {contactDetails.map(({ icon: Icon, label, value, href, note }) => (
+                  <li key={label} className="flex gap-4 border-t border-bone-300 py-5 first:border-t-0">
+                    <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-ink text-paper dark:bg-bone-300">
+                      <Icon className="size-5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm text-graphite-muted">{label}</p>
+                      {href ? (
+                        <a
+                          href={href}
+                          className="block font-display text-lg font-extrabold break-words underline decoration-ignition/60 decoration-2 underline-offset-4 transition-colors hover:decoration-ignition"
+                          target={href.startsWith("http") ? "_blank" : undefined}
+                          rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                        >
+                          {value}
+                        </a>
+                      ) : (
+                        <p className="font-display text-lg font-extrabold">{value}</p>
+                      )}
+                      <p className="mt-0.5 text-sm text-graphite-muted">{note}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </Reveal>
 
-            <Reveal delay={0.1}>
-              <div className="rounded-2xl border border-bone-300 bg-ink p-6 text-paper md:p-8">
-                <p className="mono-label text-ignition">We can help with</p>
-                <ul className="mt-5 flex flex-col gap-3">
-                  {topics.map((topic, index) => (
-                    <li key={topic} className="flex items-start gap-3 text-sm text-paper/85">
-                      <span className="mt-0.5 font-mono text-xs text-ignition">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <span>{topic}</span>
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-6 border-t border-ink-600 pt-5">
-                  <p className="text-sm text-paper/70">
-                    For a faster answer, include your order ID, listing link, or the email on your account.
-                  </p>
-                </div>
-              </div>
+            <Reveal delay={0.1} className="flex flex-col items-start gap-4 rounded-[2rem] border border-ink-600/60 bg-ink p-6 text-paper md:p-8">
+              <h2 className="text-2xl text-paper md:text-3xl">Need an answer now?</h2>
+              <p className="text-paper/75">
+                The assistant can explain payments, seller approval and orders at any hour.
+              </p>
+              <AskAssistantButton />
             </Reveal>
           </div>
         </Container>
       </section>
 
-      <section className="border-t border-bone-200 bg-bone-50 py-12">
-        <Container>
+      <section className="pb-4">
+        <Container className="flex flex-col gap-8">
           <SectionHeading
-            eyebrow="Find us"
-            title="Based in Dhaka, built for the community."
-            description="We work remote-first, but our roots are local. Reach out online and we'll meet you where you are."
-            align="left"
-          />
-          <div className="mt-8 overflow-hidden rounded-2xl border border-bone-300 bg-bone">
-            <div className="relative aspect-[16/9] min-h-64 w-full bg-bone-200 sm:aspect-[16/7]">
-              <iframe
-                title="Bechedaw.com location - Dhaka, Bangladesh"
-                src="https://www.openstreetmap.org/export/embed.html?bbox=90.3563%2C23.7021%2C90.4378%2C23.8344&layer=mapnik&marker=23.7808%2C90.3970"
-                className="absolute inset-0 size-full grayscale-[30%] contrast-[1.02]"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </div>
-            <div className="flex flex-col gap-3 border-t border-bone-300 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-3">
-                <span className="flex size-9 items-center justify-center rounded-full bg-ignition text-ink">
-                  <MapPin className="size-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-sm font-semibold text-graphite">Dhaka, Bangladesh</p>
-                  <p className="text-xs text-graphite-muted">Serving the Bechedaw community online</p>
-                </div>
-              </div>
+            title="Based in Dhaka"
+            description="We work remote-first, but our roots are local."
+            action={
               <a
-                href="https://maps.google.com/?q=Dhaka,Bangladesh"
+                href={mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono text-xs uppercase tracking-widest text-graphite underline decoration-ignition underline-offset-4"
+                className="font-semibold underline decoration-ignition decoration-2 underline-offset-4 hover:decoration-4"
               >
                 Open in Maps
               </a>
-            </div>
+            }
+          />
+          <div className="relative h-80 overflow-hidden rounded-[2rem] border border-bone-300 bg-bone-200 md:h-[26rem]">
+            <iframe
+              title="Bechedaw.com location - Dhaka, Bangladesh"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=90.3563%2C23.7021%2C90.4378%2C23.8344&layer=mapnik&marker=23.7808%2C90.3970"
+              className="absolute inset-0 size-full dark:hue-rotate-180 dark:invert-[.9]"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
           </div>
         </Container>
       </section>

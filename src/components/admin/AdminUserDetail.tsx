@@ -2,15 +2,17 @@
 
 import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, CalendarDays, Mail, MapPin, Phone } from "lucide-react"
 
+import { AccountBadge, RoleBadge } from "@/components/admin/user-badges"
 import { DataTable } from "@/components/dashboard/DataTable"
-import { salesColumns } from "@/components/seller/SalesTable"
+import { saleInfoColumns } from "@/components/seller/SalesTable"
 import { ErrorState } from "@/components/shared/ErrorState"
-import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { buttonVariants } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-import { formatDate } from "@/lib/format"
+import { formatDate, initials } from "@/lib/format"
+import { cn } from "@/lib/utils"
 import { adminService } from "@/services/admin"
 
 export function AdminUserDetail({ id }: { id: string }) {
@@ -18,30 +20,57 @@ export function AdminUserDetail({ id }: { id: string }) {
     queryKey: ["admin", "user", id],
     queryFn: async () => (await adminService.getUser(id)).data,
   })
-  if (isPending) return <Skeleton className="h-64 w-full rounded-xl" />
+  if (isPending) return <Skeleton className="h-72 w-full rounded-[2rem]" />
   if (isError || !user) return <ErrorState title="User not found" onRetry={() => refetch()} />
+
+  const contact = [
+    { label: "Email", value: user.email, icon: Mail },
+    { label: "Phone", value: user.phone || "Not added", icon: Phone },
+    { label: "Address", value: user.address || "Not added", icon: MapPin },
+    { label: "Joined", value: formatDate(user.createdAt), icon: CalendarDays },
+  ]
 
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/dashboard/admin/users" className={buttonVariants({ variant: "ghost", size: "sm", className: "w-fit" })}>
+      <Link
+        href="/dashboard/admin/users"
+        className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-mb-2 w-fit shadow-none")}
+      >
         <ArrowLeft aria-hidden="true" /> Back to users
       </Link>
-      <section className="rounded-xl border border-bone-300 bg-bone-50 p-4 md:p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-xl font-black tracking-[-0.02em] md:text-2xl">{user.name}</h1>
-          <Badge variant="secondary" className="capitalize">{user.role}</Badge>
-          {user.isBanned ? <Badge variant="destructive">Banned</Badge> : null}
+      <section className="relative overflow-hidden rounded-[2rem] border border-ink-600/60 bg-ink p-6 text-paper md:p-10">
+        <span aria-hidden="true" className="absolute -top-28 -right-20 size-72 rounded-full bg-ignition" />
+        <div className="relative flex flex-wrap items-center gap-5">
+          <Avatar className="size-24">
+            {user.image ? <AvatarImage src={user.image} alt="" /> : null}
+            <AvatarFallback className="bg-paper font-display text-3xl font-extrabold text-ink">{initials(user.name)}</AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <h1 className="display-wide text-3xl break-words text-paper md:text-4xl lg:text-4xl">{user.name}</h1>
+            {/* Light chips keep the badges readable on the dark panel. */}
+            <div className="mt-3 flex w-fit flex-wrap gap-1 rounded-full bg-bone-50 p-1">
+              <RoleBadge role={user.role} />
+              <AccountBadge banned={user.isBanned} />
+            </div>
+          </div>
         </div>
-        <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-          <div><dt className="text-graphite-muted">Email</dt><dd>{user.email}</dd></div>
-          <div><dt className="text-graphite-muted">Phone</dt><dd>{user.phone ?? "—"}</dd></div>
-          <div><dt className="text-graphite-muted">Address</dt><dd>{user.address ?? "—"}</dd></div>
-          <div><dt className="text-graphite-muted">Joined</dt><dd>{formatDate(user.createdAt)}</dd></div>
+        <dl className="relative mt-8 grid gap-5 border-t border-dashed border-paper/25 pt-6 sm:grid-cols-2 2xl:grid-cols-4">
+          {contact.map(({ label, value, icon: Icon }) => (
+            <div key={label} className="flex items-start gap-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink-800">
+                <Icon className="size-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <dt className="text-sm text-paper/70">{label}</dt>
+                <dd className="font-semibold break-words">{value}</dd>
+              </div>
+            </div>
+          ))}
         </dl>
       </section>
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-extrabold">Orders</h2>
-        <DataTable columns={salesColumns()} rows={user.orders} rowKey={(o) => o._id} emptyTitle="No orders" />
+      <section className="flex flex-col gap-4">
+        <h2 className="text-2xl md:text-2xl">Orders</h2>
+        <DataTable columns={saleInfoColumns} rows={user.orders} rowKey={(o) => o._id} emptyTitle="No orders yet" />
       </section>
     </div>
   )

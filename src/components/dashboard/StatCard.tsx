@@ -9,6 +9,7 @@ export function StatCard({
   hint,
   icon,
   loading,
+  highlight = false,
   className,
 }: {
   label: string
@@ -16,20 +17,39 @@ export function StatCard({
   hint?: string
   icon?: ReactNode
   loading?: boolean
+  /** Orange card for the one number that matters most. */
+  highlight?: boolean
   className?: string
 }) {
   return (
-    <div className={cn("flex flex-col gap-2 rounded-xl border border-bone-300 bg-bone-50 p-4", className)}>
-      <div className="flex items-center justify-between gap-2">
-        <p className="mono-label text-graphite-muted">{label}</p>
-        {icon ? <span className="text-ignition-600 dark:text-ignition">{icon}</span> : null}
-      </div>
-      {loading ? (
-        <Skeleton className="h-9 w-24" />
-      ) : (
-        <p className="font-mono text-3xl leading-none font-bold tracking-tight">{value}</p>
+    <div
+      className={cn(
+        "flex flex-col justify-between gap-5 rounded-3xl border p-5 shadow-brand",
+        highlight ? "border-ignition bg-ignition text-ink" : "border-bone-300 bg-bone-50",
+        className
       )}
-      {hint ? <p className="text-xs text-graphite-muted">{hint}</p> : null}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className={cn("text-sm font-semibold", !highlight && "text-graphite-muted")}>{label}</p>
+        {icon ? (
+          <span
+            className={cn(
+              "flex size-11 items-center justify-center rounded-2xl [&_svg]:size-5",
+              highlight ? "bg-ink text-paper" : "bg-ignition-100 text-graphite"
+            )}
+          >
+            {icon}
+          </span>
+        ) : null}
+      </div>
+      <div>
+        {loading ? (
+          <Skeleton className="h-10 w-28" />
+        ) : (
+          <p className="display-wide text-4xl break-words tabular-nums">{value}</p>
+        )}
+        {hint ? <p className={cn("mt-2 text-sm", !highlight && "text-graphite-muted")}>{hint}</p> : null}
+      </div>
     </div>
   )
 }

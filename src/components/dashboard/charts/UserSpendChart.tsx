@@ -1,9 +1,11 @@
 "use client"
 
-import { Area, AreaChart, CartesianGrid, XAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
+import { lastSixMonths } from "@/components/dashboard/charts/last-six-months"
 import { ChartCard } from "@/components/dashboard/ChartCard"
 import { ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import { formatCurrency } from "@/lib/format"
 
 export default function UserSpendChart({
   chart,
@@ -15,22 +17,16 @@ export default function UserSpendChart({
   return (
     <ChartCard
       title="Spending"
-      description="Amount spent per month"
+      description="What you paid each month, last six months"
       config={{ amount: { label: "Spent", color: "var(--ignition)" } }}
       loading={loading}
     >
-      <AreaChart data={chart}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="month" tickLine={false} axisLine={false} />
-        <ChartTooltip content={<ChartTooltipContent />} />
-        <Area
-          dataKey="amount"
-          type="monotone"
-          stroke="var(--color-amount)"
-          fill="var(--color-amount)"
-          fillOpacity={0.2}
-        />
-      </AreaChart>
+      <BarChart data={lastSixMonths(chart)} margin={{ top: 8 }}>
+        <CartesianGrid vertical={false} strokeDasharray="4 4" />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
+        <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />} />
+        <Bar dataKey="amount" fill="var(--color-amount)" radius={[10, 10, 4, 4]} maxBarSize={56} />
+      </BarChart>
     </ChartCard>
   )
 }

@@ -47,6 +47,7 @@ export function Logo({
       <span
         className={cn(
           "font-display text-xl font-black tracking-[-0.04em]",
+          shrinkOnMobile && "max-[400px]:text-lg max-[340px]:hidden",
           tone === "light" ? "text-paper" : "text-graphite"
         )}
       >

@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import axios from "axios"
-import { RotateCcw, Send, Trash2 } from "lucide-react"
+import { ArrowUp, RotateCcw, Sparkles, Trash2 } from "lucide-react"
 
 import { ListingMiniCard, type AssistantListing } from "@/components/assistant/ListingMiniCard"
 import { Button } from "@/components/ui/button"
@@ -146,18 +146,23 @@ export function AssistantWidget({
 
   return (
     <Sheet open={isOpen} onOpenChange={setOpen}>
-      <SheetContent side="right" className="w-full gap-0 sm:max-w-105">
-        <SheetHeader className="border-b border-bone-200">
-          <SheetTitle className="flex items-center gap-2 pr-10">
-            Bechedaw Assistant
-            <span className="mono-label border border-graphite px-1.5 py-0.5 text-[10px]">AI</span>
+      <SheetContent side="right" className="gap-0 overflow-hidden border-bone-300 data-[side=right]:w-full sm:rounded-[1.75rem] sm:border data-[side=right]:sm:inset-y-4 data-[side=right]:sm:right-4 data-[side=right]:sm:h-auto data-[side=right]:sm:max-w-105 [&>[data-slot=sheet-close]]:top-5 [&>[data-slot=sheet-close]]:right-4 [&>[data-slot=sheet-close]]:text-paper [&>[data-slot=sheet-close]]:shadow-none [&>[data-slot=sheet-close]]:hover:bg-ink-600">
+        <SheetHeader className="bg-ink p-4 text-paper">
+          <SheetTitle className="flex items-center gap-3 pr-10 text-paper">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-ignition text-ink">
+              <Sparkles className="size-5" aria-hidden="true" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-display text-lg leading-tight font-extrabold">Bechedaw Assistant</span>
+              <span className="block font-sans text-xs font-normal tracking-normal text-paper/70">AI help with listings and orders</span>
+            </span>
             <Button
               variant="ghost"
               size="icon-sm"
               onClick={clear}
               disabled={messages.length === 0}
               aria-label="Clear chat"
-              className="ml-auto"
+              className="ml-auto text-paper shadow-none hover:bg-ink-600"
             >
               <Trash2 aria-hidden="true" />
             </Button>
@@ -177,7 +182,7 @@ export function AssistantWidget({
                     key={s}
                     type="button"
                     onClick={() => send(s)}
-                    className="border border-bone-200 bg-bone-50 px-3 py-1.5 text-left text-xs font-semibold hover:border-graphite"
+                    className="rounded-full border border-bone-300 bg-bone-50 px-4 py-2 text-left text-sm font-medium transition-colors hover:border-ignition hover:bg-ignition-100"
                   >
                     {s}
                   </button>
@@ -199,7 +204,7 @@ export function AssistantWidget({
             ))}
             {loading && (
               <div
-                className="flex w-fit gap-1 border border-bone-200 bg-bone-50 px-3 py-3"
+                className="flex w-fit gap-1 rounded-2xl rounded-bl-md bg-bone-200 px-4 py-3.5"
                 role="status"
                 aria-label="Assistant is typing"
               >
@@ -221,7 +226,7 @@ export function AssistantWidget({
             e.preventDefault()
             send(input)
           }}
-          className="flex gap-2 border-t border-bone-200 p-3"
+          className="m-3 flex items-center gap-2 rounded-full border border-bone-300 bg-bone-50 p-1.5 focus-within:border-ignition"
         >
           <Input
             value={input}
@@ -230,9 +235,10 @@ export function AssistantWidget({
             placeholder="Ask about listings or the platform"
             maxLength={500}
             aria-label="Message"
+            className="h-10 border-0 bg-transparent px-4 shadow-none focus-visible:ring-0 dark:bg-transparent"
           />
-          <Button type="submit" size="icon" disabled={loading || !input.trim()} aria-label="Send">
-            <Send aria-hidden="true" />
+          <Button type="submit" size="icon" disabled={loading || !input.trim()} aria-label="Send" className="rounded-full">
+            <ArrowUp aria-hidden="true" />
           </Button>
         </form>
       </SheetContent>
@@ -252,11 +258,11 @@ function Bubble({
   return (
     <p
       className={cn(
-        "max-w-[85%] px-3 py-2 text-sm whitespace-pre-wrap",
+        "max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap",
         role === "user"
-          ? "self-end bg-graphite text-bone-50"
-          : "border border-bone-200 bg-bone-50 text-graphite",
-        error && "border-destructive text-destructive"
+          ? "self-end rounded-br-md bg-ignition font-medium text-ink"
+          : "rounded-bl-md bg-bone-200 text-graphite",
+        error && "border border-destructive text-destructive"
       )}
     >
       {children}

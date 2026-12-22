@@ -1,28 +1,37 @@
-import type { ApiResponse, Order, OrderStatus, ShippingAddress } from "@/types"
+import type { ApiResponse, OrderStatus, ShippingAddress } from "@/types"
 
 import { api, result } from "@/services/http"
 import type { PaginatedQuery } from "@/services/public"
+import { toOrder, type RawOrder } from "@/services/stats"
 
 export interface OrderQuery extends PaginatedQuery {
   status?: OrderStatus
 }
 
+type Raw<T> = Promise<{ data: ApiResponse<T> }>
+
+const orderResult = (request: Raw<RawOrder>) =>
+  result<RawOrder>(request).then((response) => ({ ...response, data: toOrder(response.data) }))
+
+export const ordersResult = (request: Raw<RawOrder[]>) =>
+  result<RawOrder[]>(request).then((response) => ({ ...response, data: response.data.map(toOrder) }))
+
 export const orderService = {
   create: (payload: { listingId: string; shippingAddress: ShippingAddress }) =>
-    result<Order>(api.post<ApiResponse<Order>>("/orders", payload)),
+    orderResult(api.post<ApiResponse<RawOrder>>("/orders", payload)),
 
   listMine: (params: OrderQuery) =>
-    result<Order[]>(api.get<ApiResponse<Order[]>>("/orders/my", { params })),
+    ordersResult(api.get<ApiResponse<RawOrder[]>>("/orders/my", { params })),
 
   get: (id: string) =>
-    result<Order>(api.get<ApiResponse<Order>>(`/orders/${id}`)),
+    orderResult(api.get<ApiResponse<RawOrder>>(`/orders/${id}`)),
 
   cancel: (id: string) =>
-    result<Order>(api.patch<ApiResponse<Order>>(`/orders/${id}/cancel`)),
+    orderResult(api.patch<ApiResponse<RawOrder>>(`/orders/${id}/cancel`)),
 
   markDelivered: (id: string) =>
-    result<Order>(api.patch<ApiResponse<Order>>(`/orders/${id}/deliver`)),
+    orderResult(api.patch<ApiResponse<RawOrder>>(`/orders/${id}/deliver`)),
 
   markShipped: (id: string) =>
-    result<Order>(api.patch<ApiResponse<Order>>(`/orders/${id}/ship`)),
+    orderResult(api.patch<ApiResponse<RawOrder>>(`/orders/${id}/ship`)),
 }

@@ -5,9 +5,11 @@ import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import axios from "axios"
-import { Controller, useForm } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 
+import { ListingPreview } from "@/components/seller/ListingPreview"
+import { conditionLabels } from "@/components/shared/ConditionBadge"
 import { ImageUploader } from "@/components/shared/ImageUploader"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -23,6 +25,9 @@ import { listingSchema, type ListingValues } from "@/validators/dashboard"
 import type { Listing } from "@/types"
 
 const conditions = ["new", "like-new", "used", "refurbished"] as const
+
+const inputClass = "h-12 rounded-xl px-4"
+const selectClass = "w-full [&_select]:h-12 [&_select]:rounded-xl [&_select]:pl-4"
 
 type ListingFormProps = {
   listing?: Listing
@@ -53,6 +58,8 @@ export function ListingForm({ listing, onDone, className }: ListingFormProps) {
     },
   })
 
+  const values = useWatch({ control })
+
   async function onSubmit(values: ListingValues) {
     setSubmitting(true)
     try {
@@ -81,45 +88,44 @@ export function ListingForm({ listing, onDone, className }: ListingFormProps) {
     }
   }
 
-  const live = listing && (listing.status === "approved" || listing.status === "active")
 
-  return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className={cn("flex w-full flex-col gap-4", className)}>
+  const form = (
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className={cn(
+        "flex w-full min-w-0 flex-col gap-5",
+        !onDone && "rounded-[2rem] border border-bone-300 bg-bone-50 p-5 shadow-brand sm:p-8",
+        className
+      )}>
       {locked ? (
         <Alert role="status">
           <AlertDescription>This listing already has orders, so price, category and condition are locked. Your description and image changes were saved.</AlertDescription>
         </Alert>
       ) : null}
-      {live ? (
-        <Alert role="status">
-          <AlertDescription>Editing an approved listing may send it back to pending for admin review.</AlertDescription>
-        </Alert>
-      ) : null}
-      <FieldGroup className="gap-4">
+      <FieldGroup>
         <Field data-invalid={!!errors.title}>
           <FieldLabel htmlFor="title">Title</FieldLabel>
-          <Input id="title" aria-invalid={!!errors.title} placeholder="e.g. iPhone 13 Pro 128GB" {...register("title")} />
+          <Input className={inputClass} id="title" aria-invalid={!!errors.title} placeholder="e.g. iPhone 13 Pro 128GB" {...register("title")} />
           <FieldError errors={[errors.title]} />
         </Field>
         <Field data-invalid={!!errors.description}>
           <FieldLabel htmlFor="description">Description</FieldLabel>
-          <Textarea id="description" rows={5} className="min-h-28" aria-invalid={!!errors.description} placeholder="Describe condition, what's included, and pickup details." {...register("description")} />
+          <Textarea id="description" rows={5} className="min-h-32 rounded-xl px-4 py-3" aria-invalid={!!errors.description} placeholder="Describe condition, what's included, and pickup details." {...register("description")} />
           <FieldError errors={[errors.description]} />
         </Field>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2">
           <Field data-invalid={!!errors.price}>
             <FieldLabel htmlFor="price">Price (BDT)</FieldLabel>
-            <Input id="price" type="number" min={1} step="any" disabled={locked} aria-invalid={!!errors.price} {...register("price", { valueAsNumber: true })} />
+            <Input className={inputClass} id="price" type="number" min={1} step="any" disabled={locked} aria-invalid={!!errors.price} {...register("price", { valueAsNumber: true })} />
             <FieldError errors={[errors.price]} />
           </Field>
           <Field data-invalid={!!errors.location}>
             <FieldLabel htmlFor="location">Location</FieldLabel>
-            <Input id="location" aria-invalid={!!errors.location} placeholder="City / area" {...register("location")} />
+            <Input className={inputClass} id="location" aria-invalid={!!errors.location} placeholder="City / area" {...register("location")} />
             <FieldError errors={[errors.location]} />
           </Field>
           <Field data-invalid={!!errors.categoryId}>
             <FieldLabel htmlFor="categoryId">Category</FieldLabel>
-            <NativeSelect id="categoryId" className="w-full" disabled={locked} aria-invalid={!!errors.categoryId} {...register("categoryId")}>
+            {/* Remounts once the options arrive, so the saved category gets selected. */}
+            <NativeSelect key={categories ? "ready" : "loading"} id="categoryId" className={selectClass} disabled={locked} aria-invalid={!!errors.categoryId} {...register("categoryId")}>
               <option value="">Select a category</option>
               {categories?.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
             </NativeSelect>
@@ -127,27 +133,46 @@ export function ListingForm({ listing, onDone, className }: ListingFormProps) {
           </Field>
           <Field data-invalid={!!errors.condition}>
             <FieldLabel htmlFor="condition">Condition</FieldLabel>
-            <NativeSelect id="condition" className="w-full" disabled={locked} {...register("condition")}>
-              {conditions.map((c) => <option key={c} value={c}>{c.replace("-", " ")}</option>)}
+            <NativeSelect id="condition" className={selectClass} disabled={locked} {...register("condition")}>
+              {conditions.map((c) => <option key={c} value={c}>{conditionLabels[c]}</option>)}
             </NativeSelect>
             <FieldError errors={[errors.condition]} />
           </Field>
         </div>
         <Field data-invalid={!!errors.images}>
-          <FieldLabel>Images (1�5)</FieldLabel>
+          <FieldLabel>Photos</FieldLabel>
           <Controller
             control={control}
             name="images"
             render={({ field }) => <ImageUploader multiple max={5} value={field.value} onChange={field.onChange} label="Add images" />}
           />
-          <p className="text-xs text-graphite-muted">Use clear photos. First image is the cover.</p>
+          <p className="text-sm text-graphite-muted">Add up to five. The first one is the cover.</p>
           <FieldError errors={[errors.images]} />
         </Field>
-        <div className="flex flex-col-reverse gap-2 border-t border-bone-300 pt-4 sm:flex-row sm:justify-end">
-          <Button type="button" variant="outline" onClick={() => (onDone ? onDone() : router.back())} disabled={submitting}>Cancel</Button>
-          <Button type="submit" disabled={submitting} className="min-w-36">{submitting ? "Saving..." : listing ? "Save changes" : "Create listing"}</Button>
+        <div className="flex flex-col-reverse gap-3 border-t border-dashed border-bone-300 pt-6 sm:flex-row sm:justify-end">
+          <Button type="button" size="lg" variant="outline" className="rounded-full shadow-none" onClick={() => (onDone ? onDone() : router.back())} disabled={submitting}>Cancel</Button>
+          <Button type="submit" size="lg" disabled={submitting} className="min-w-36 rounded-full">{submitting ? "Saving..." : listing ? "Save changes" : "Create listing"}</Button>
         </div>
       </FieldGroup>
     </form>
+  )
+  // Inside the edit dialog there is no room for the preview.
+  if (onDone) return form
+
+  return (
+    <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_23rem]">
+      {form}
+      <aside className="xl:sticky xl:top-20">
+        <ListingPreview
+          title={values.title}
+          description={values.description}
+          price={values.price}
+          category={categories?.find((c) => c._id === values.categoryId)?.name}
+          condition={values.condition ?? "used"}
+          location={values.location}
+          image={values.images?.[0]}
+        />
+      </aside>
+    </div>
   )
 }

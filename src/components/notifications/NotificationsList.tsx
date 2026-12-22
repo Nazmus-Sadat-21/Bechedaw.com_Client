@@ -2,12 +2,12 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
+import { CheckCheck } from "lucide-react"
 import { toast } from "sonner"
 
 import { notificationMeta, notificationToneClass } from "@/components/notifications/notification-meta"
 import { EmptyState } from "@/components/shared/EmptyState"
 import { ErrorState } from "@/components/shared/ErrorState"
-import { Badge } from "@/components/ui/badge"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
   Pagination,
@@ -57,20 +57,17 @@ export function NotificationsList({ page }: { page: number }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-bone-300 bg-bone-50 p-4">
-        <div>
-          <p className="mono-label text-graphite-muted">Inbox</p>
-          <p className="mt-1 text-sm text-graphite">
-            {unread} unread notification{unread === 1 ? "" : "s"}
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 ">
+        <p className="font-display text-lg font-extrabold">
+          {unread === 0 ? "You are all caught up" : `${unread} unread`}
+        </p>
         <Button
           variant="outline"
-          size="sm"
+          className="rounded-full shadow-none"
           disabled={unread === 0 || markAllRead.isPending}
           onClick={() => markAllRead.mutate()}
         >
-          {markAllRead.isPending ? <Spinner aria-hidden="true" /> : null}
+          {markAllRead.isPending ? <Spinner aria-hidden="true" /> : <CheckCheck aria-hidden="true" />}
           Mark all as read
         </Button>
       </div>
@@ -78,7 +75,7 @@ export function NotificationsList({ page }: { page: number }) {
       {isPending ? (
         <ul className="grid gap-3">
           {[0, 1, 2, 3].map((index) => (
-            <li key={index}><Skeleton className="h-24 w-full rounded-xl" /></li>
+            <li key={index}><Skeleton className="h-24 w-full rounded-3xl" /></li>
           ))}
         </ul>
       ) : isError ? (
@@ -104,21 +101,20 @@ export function NotificationsList({ page }: { page: number }) {
                   type="button"
                   onClick={() => void openNotification(item)}
                   className={cn(
-                    "flex w-full gap-3 rounded-xl border border-bone-300 bg-bone-50 p-4 text-left shadow-brand transition-all hover:-translate-y-0.5 md:gap-4 md:p-5",
-                    !item.isRead && "border-l-2 border-l-ignition bg-ignition-100/30"
+                    "flex w-full items-start gap-4 rounded-3xl border border-bone-300 bg-bone-50 p-4 text-left transition-colors hover:border-graphite md:p-5",
+                    !item.isRead && "shadow-brand"
                   )}
                 >
-                  <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-full md:size-10", notificationToneClass(meta.tone))}>
-                    <Icon className="size-4 md:size-5" aria-hidden="true" />
+                  <span className={cn("flex size-12 shrink-0 items-center justify-center rounded-2xl", item.isRead ? notificationToneClass(meta.tone) : "bg-ignition text-ink")}>
+                    <Icon className="size-5" aria-hidden="true" />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-black tracking-[-0.01em] text-graphite md:text-base">{item.title}</span>
-                      <Badge variant="outline">{meta.label}</Badge>
-                      {!item.isRead ? <span className="size-2 rounded-full bg-ignition" aria-label="Unread" /> : null}
+                      <span className="font-display text-base font-extrabold text-graphite">{item.title}</span>
+                              {!item.isRead ? <span className="size-2.5 rounded-full bg-ignition" aria-label="Unread" /> : null}
                     </span>
                     <span className="mt-1 block text-sm text-graphite-muted">{item.message}</span>
-                    <span className="mt-2 block font-mono text-xs text-graphite-muted">
+                    <span className="mt-2 block text-sm text-graphite-muted">
                       {formatRelativeTime(item.createdAt)}
                     </span>
                   </span>

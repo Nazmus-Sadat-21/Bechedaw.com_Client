@@ -2,38 +2,64 @@ import { Rating } from "@/components/shared/Rating"
 import { EmptyState } from "@/components/shared/EmptyState"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { formatDate } from "@/lib/format"
-import type { Review } from "@/types"
+import type { Listing, Review } from "@/types"
 
-export function SellerReviews({ reviews }: { reviews: Review[] }) {
+interface SellerReviewsProps {
+  reviews: Review[]
+  seller?: Listing["seller"]
+}
+
+export function SellerReviews({ reviews, seller }: SellerReviewsProps) {
+  const count = seller?.reviewCount ?? 0
+
   return (
-    <section aria-labelledby="seller-reviews" className="flex flex-col gap-4">
-      <h2 id="seller-reviews" className="text-xl">
-        Seller reviews
-      </h2>
-      {reviews.length === 0 ? (
-        <EmptyState title="No reviews yet" description="This seller has not been reviewed." className="min-h-32 py-6" />
-      ) : (
-        <ul className="grid gap-3 md:grid-cols-2">
-          {reviews.map((review) => (
-            <li key={review._id} className="flex flex-col gap-2 rounded-xl border border-bone-300 bg-bone-50 p-4">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Avatar className="size-8">
-                    {review.reviewer?.image ? <AvatarImage src={review.reviewer.image} alt="" /> : null}
-                    <AvatarFallback className="bg-ignition text-xs text-ink">
-                      {(review.reviewer?.name ?? "B").charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="text-sm font-semibold">{review.reviewer?.name ?? "Bechedaw buyer"}</span>
+    <section
+      aria-labelledby="seller-reviews"
+      className="mt-4 grid gap-8 rounded-[2rem] border border-bone-300 bg-bone-50 p-6 md:p-10 lg:grid-cols-12"
+    >
+      <div className="lg:col-span-4">
+        <h2 id="seller-reviews" className="text-2xl md:text-3xl">
+          Seller reviews
+        </h2>
+        {count > 0 ? (
+          <div className="mt-5">
+            <p className="display-wide text-7xl">{(seller?.avgRating ?? 0).toFixed(1)}</p>
+            <Rating value={seller?.avgRating ?? 0} size="lg" className="mt-3 [&>span]:hidden" />
+            <p className="mt-2 text-graphite-muted">
+              From {count} {count === 1 ? "review" : "reviews"} of {seller?.name}
+            </p>
+          </div>
+        ) : null}
+      </div>
+      <div className="lg:col-span-8">
+        {reviews.length === 0 ? (
+          <EmptyState title="No reviews yet" description="This seller has not been reviewed." className="min-h-32 py-6" />
+        ) : (
+          <ul className="flex flex-col">
+            {reviews.map((review) => (
+              <li
+                key={review._id}
+                className="flex gap-4 border-t border-dashed border-bone-300 py-5 first:border-t-0 first:pt-0 last:pb-0"
+              >
+                <Avatar className="size-11">
+                  {review.reviewer?.image ? <AvatarImage src={review.reviewer.image} alt="" /> : null}
+                  <AvatarFallback className="bg-ignition font-bold text-ink">
+                    {(review.reviewer?.name ?? "B").charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                    <span className="font-semibold">{review.reviewer?.name ?? "Bechedaw buyer"}</span>
+                    <span className="text-sm text-graphite-muted">{formatDate(review.createdAt)}</span>
+                  </div>
+                  <Rating value={review.rating} size="sm" className="mt-1" />
+                  <p className="mt-2 break-words">{review.comment}</p>
                 </div>
-                <Rating value={review.rating} size="sm" />
-              </div>
-              <p className="text-sm text-graphite-muted">{review.comment}</p>
-              <p className="font-mono text-xs text-graphite-muted">{formatDate(review.createdAt)}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   )
 }

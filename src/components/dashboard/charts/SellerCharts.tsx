@@ -1,57 +1,43 @@
 "use client"
 
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
+import { lastSixMonths } from "@/components/dashboard/charts/last-six-months"
+import { BarList } from "@/components/dashboard/BarList"
 import { ChartCard } from "@/components/dashboard/ChartCard"
-import { ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import { ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import { formatCurrency } from "@/lib/format"
 import type { SellerStats } from "@/types"
 
-const palette = ["var(--ignition)", "var(--graphite-600)", "var(--bone-300)", "var(--ignition-600)", "var(--graphite-muted)"]
+const shelf = [
+  { key: "approved", label: "Live in the shop", bar: "bg-ignition" },
+  { key: "pending", label: "Waiting for approval", bar: "bg-graphite-muted/50" },
+  { key: "sold", label: "Sold", bar: "bg-graphite" },
+] as const
 
-export default function SellerCharts({
-  data,
-  loading,
-}: {
-  data?: SellerStats
-  loading: boolean
-}) {
-  const counts = data?.listingCounts ?? ({} as Record<string, number>)
-  const total = Object.values(counts).reduce((sum, n) => sum + n, 0)
-  const pie = Object.entries(counts).map(([name, value], i) => ({
-    name,
-    value,
-    fill: palette[i % palette.length],
-  }))
+export default function SellerCharts({ data }: { data: SellerStats }) {
+  const total = shelf.reduce((sum, { key }) => sum + (data.listingCounts[key] ?? 0), 0)
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
       <ChartCard
-        title="Monthly revenue"
+        title="Revenue"
+        description="What you earned each month, last six months"
         config={{ amount: { label: "Revenue", color: "var(--ignition)" } }}
-        loading={loading}
-        empty={(data?.monthlyRevenue.length ?? 0) === 0}
       >
-        <BarChart data={data?.monthlyRevenue}>
-          <CartesianGrid vertical={false} />
-          <XAxis dataKey="month" tickLine={false} axisLine={false} />
-          <ChartTooltip content={<ChartTooltipContent />} />
-          <Bar dataKey="amount" fill="var(--color-amount)" radius={4} />
+        <BarChart data={lastSixMonths(data.monthlyRevenue)} margin={{ top: 8 }}>
+          <CartesianGrid vertical={false} strokeDasharray="4 4" />
+          <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={10} />
+          <ChartTooltip cursor={false} content={<ChartTooltipContent formatter={(value) => formatCurrency(Number(value))} />} />
+          <Bar dataKey="amount" fill="var(--color-amount)" radius={[10, 10, 4, 4]} maxBarSize={56} />
         </BarChart>
       </ChartCard>
-      <ChartCard
-        title="Listing status"
-        config={Object.fromEntries(pie.map((p) => [p.name, { label: p.name, color: p.fill }]))}
-        loading={loading}
-        empty={total === 0}
-      >
-        <PieChart>
-          <ChartTooltip content={<ChartTooltipContent nameKey="name" />} />
-          <Pie data={pie} dataKey="value" nameKey="name" innerRadius={45} outerRadius={80}>
-            {pie.map((p) => <Cell key={p.name} fill={p.fill} />)}
-          </Pie>
-          <ChartLegend content={<ChartLegendContent nameKey="name" />} />
-        </PieChart>
-      </ChartCard>
+
+      <BarList
+        title="Your shelf"
+        description={`Where your ${total} listings stand`}
+        rows={shelf.map(({ key, label, bar }) => ({ label, bar, count: data.listingCounts[key] ?? 0 }))}
+      />
     </div>
   )
 }

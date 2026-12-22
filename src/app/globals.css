@@ -76,7 +76,7 @@
 :root {
   /* raw brand — the only place hex values are allowed */
   --bone: #ece8e1;
-  --bone-50: #f6f4f0;
+  --bone-50: #fcfbf9;
   --bone-200: #ddd8ce;
   --bone-300: #cfc9bd;
   --graphite: #17181b;
@@ -199,4 +199,56 @@
 
 @utility display-number {
   @apply font-display text-5xl font-black leading-none tracking-[-0.04em] md:text-6xl;
+}
+
+/* Extra-wide Archivo for headlines. */
+@utility display-wide {
+  font-family: var(--font-archivo);
+  font-stretch: 122%;
+  font-weight: 850;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+/* Shop swing tag: pointed left edge with a punched hole. */
+@utility swing-tag {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 0.4rem;
+  padding-inline: 1.9rem 0.8rem;
+  clip-path: polygon(0.8rem 0, 100% 0, 100% 100%, 0.8rem 100%, 0 50%);
+  mask-image: radial-gradient(circle at 1.15rem 50%, transparent 0.2rem, #000 0.23rem);
+}
+
+/* Large vertical hang tag: cut top corners and a punched hole for the string. */
+@utility hang-tag {
+  clip-path: polygon(20% 0, 80% 0, 100% 13%, 100% 100%, 0 100%, 0 13%);
+  mask-image: radial-gradient(circle at 50% 1.9rem, transparent 0.6rem, #000 0.65rem);
+}
+
+/* Bar along the bottom of a toast showing the time left (matches its 4.5s duration). */
+@utility toast-tag {
+  &:not([data-type="loading"])::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 3px;
+    background: var(--toast-tone, var(--graphite));
+    transform-origin: left;
+    animation: toast-timer 4.5s linear forwards;
+  }
+  &[data-expanded="true"]::after {
+    animation-play-state: paused;
+  }
+}
+@keyframes toast-timer {
+  to {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-sonner-toast]::after {
+    display: none;
+  }
 }

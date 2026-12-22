@@ -15,8 +15,9 @@ import type {
 } from "@/types"
 
 import { api, result } from "@/services/http"
+import { ordersResult } from "@/services/orders"
 import type { PaginatedQuery } from "@/services/public"
-import { toAdminStats, type RawAdminStats } from "@/services/stats"
+import { toAdminStats, toOrder, type RawAdminStats, type RawOrder } from "@/services/stats"
 
 export interface AdminUserQuery extends PaginatedQuery {
   search?: string
@@ -54,9 +55,12 @@ export const adminService = {
     result<User[]>(api.get<ApiResponse<User[]>>("/admin/users", { params })),
 
   getUser: (id: string) =>
-    result<User & { orders: Order[] }>(
-      api.get<ApiResponse<User & { orders: Order[] }>>(`/admin/users/${id}`)
-    ),
+    result<User & { orders?: RawOrder[] }>(
+      api.get<ApiResponse<User & { orders?: RawOrder[] }>>(`/admin/users/${id}`)
+    ).then((response) => ({
+      ...response,
+      data: { ...response.data, orders: (response.data.orders ?? []).map(toOrder) },
+    })),
 
   setBan: (id: string, isBanned: boolean) =>
     result<User>(api.patch<ApiResponse<User>>(`/admin/users/${id}/ban`, { isBanned })),
@@ -98,7 +102,7 @@ export const adminService = {
 
   setListingStatus: (
     id: string,
-    payload: { status: "approved" | "rejected"; note?: string }
+    payload: { status: "approved" | "rejected"; rejectionNote?: string }
   ) =>
     result<Listing>(
       api.patch<ApiResponse<Listing>>(`/admin/listings/${id}/status`, payload)
@@ -129,7 +133,7 @@ export const adminService = {
     ),
 
   getOrders: (params: AdminOrderQuery) =>
-    result<Order[]>(api.get<ApiResponse<Order[]>>("/admin/orders", { params })),
+    ordersResult(api.get<ApiResponse<RawOrder[]>>("/admin/orders", { params })),
 
   refundOrder: (id: string) =>
     result<Order>(api.patch<ApiResponse<Order>>(`/admin/orders/${id}/refund`)),

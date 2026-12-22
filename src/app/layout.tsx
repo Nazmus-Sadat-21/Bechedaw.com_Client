@@ -8,6 +8,8 @@ import "./globals.css"
 
 const archivo = Archivo({
   subsets: ["latin"],
+  // The width axis gives headlines their extra-wide cut (see display-wide).
+  axes: ["wdth"],
   variable: "--font-archivo",
   display: "swap",
 })
