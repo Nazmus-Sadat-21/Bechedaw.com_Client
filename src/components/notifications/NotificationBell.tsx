@@ -18,6 +18,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { useNotifications } from "@/hooks/useNotifications"
 import { useRole } from "@/hooks/useRole"
 import { formatRelativeTime } from "@/lib/format"
+import { notificationHref } from "@/lib/notification-link"
 import { cn } from "@/lib/utils"
 import type { AppNotification, Role } from "@/types"
 
@@ -25,12 +26,6 @@ function notificationsHref(role: Role | null) {
   if (role === "seller") return "/dashboard/seller/notifications"
   if (role === "admin") return "/dashboard/admin/notifications"
   return "/dashboard/user/notifications"
-}
-
-function dashboardHref(role: Role | null) {
-  if (role === "seller") return "/dashboard/seller"
-  if (role === "admin") return "/dashboard/admin"
-  return "/dashboard/user"
 }
 
 export function NotificationBell() {
@@ -54,9 +49,7 @@ export function NotificationBell() {
       // The mutation already shows an error toast.
     }
     setOpen(false)
-    const link = item.link
-    const href = link?.startsWith("/") && !link.startsWith("//") ? link : dashboardHref(role)
-    router.push(href)
+    router.push(notificationHref(item.link, role))
   }
 
   return (

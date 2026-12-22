@@ -22,14 +22,9 @@ import { Spinner } from "@/components/ui/spinner"
 import { useNotifications } from "@/hooks/useNotifications"
 import { useRole } from "@/hooks/useRole"
 import { formatRelativeTime } from "@/lib/format"
+import { notificationHref } from "@/lib/notification-link"
 import { cn } from "@/lib/utils"
 import type { AppNotification } from "@/types"
-
-function dashboardHref(role: string | null) {
-  if (role === "seller") return "/dashboard/seller"
-  if (role === "admin") return "/dashboard/admin"
-  return "/dashboard/user"
-}
 
 export function NotificationsList({ page }: { page: number }) {
   const pathname = usePathname()
@@ -57,9 +52,7 @@ export function NotificationsList({ page }: { page: number }) {
     } catch {
       toast.error("Notification could not be marked as read")
     }
-    const link = item.link
-    const href = link?.startsWith("/") && !link.startsWith("//") ? link : dashboardHref(role)
-    router.push(href)
+    router.push(notificationHref(item.link, role))
   }
 
   return (
