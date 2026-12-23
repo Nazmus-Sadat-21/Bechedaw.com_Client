@@ -3,7 +3,7 @@ import { mongodbAdapter } from "better-auth/adapters/mongodb"
 import { hashPassword } from "better-auth/crypto"
 import { nextCookies } from "better-auth/next-js"
 import { jwt } from "better-auth/plugins"
-import { APIError, getOAuthState } from "better-auth/api"
+import { APIError, createAuthMiddleware, getOAuthState } from "better-auth/api"
 import { MongoClient, ObjectId } from "mongodb"
 
 const mongoUri = process.env.MONGODB_URI ?? "mongodb://localhost:27017"
@@ -48,6 +48,14 @@ export const auth = betterAuth({
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins: [process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"],
   database: mongodbAdapter(db, { client }),
+  hooks: {
+    // If the driver's first connection attempt fails, it keeps the closed topology and every later
+    // query throws MongoTopologyClosedError until the serverless instance is recycled. An explicit
+    // connect() opens a fresh topology in that case, and does nothing when already connected.
+    before: createAuthMiddleware(async () => {
+      await client.connect()
+    }),
+  },
   user: {
     modelName: "users",
     additionalFields: {
