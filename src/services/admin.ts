@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   ApiResponse,
   ApplicationStatus,
   Category,
@@ -40,8 +40,8 @@ export interface AdminOrderQuery extends PaginatedQuery {
   search?: string
   status?: string
   paymentStatus?: string
-  from?: string
-  to?: string
+  date?: string
+  sort?: "newest" | "oldest"
 }
 
 export const adminService = {
@@ -118,7 +118,7 @@ export const adminService = {
       api.delete<ApiResponse<{ success: boolean }>>(`/admin/listings/${id}`)
     ),
 
-  getCategories: (params?: PaginatedQuery) =>
+  getCategories: (params?: PaginatedQuery & { active?: boolean }) =>
     result<Category[]>(api.get<ApiResponse<Category[]>>("/categories", { params })),
 
   createCategory: (payload: CategoryInput) =>

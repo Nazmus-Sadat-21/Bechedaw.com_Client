@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { useQuery } from "@tanstack/react-query"
-import { Eye, RotateCcw } from "lucide-react"
+import { Eye, RotateCcw, X } from "lucide-react"
 
 import { useAdminMutation } from "@/components/admin/useAdminMutation"
 import { DataTable, type Column } from "@/components/dashboard/DataTable"
@@ -12,6 +12,7 @@ import { saleInfoColumns } from "@/components/seller/SalesTable"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
 import { ConfirmIconAction } from "@/components/shared/ConfirmIconAction"
 import { IconAction } from "@/components/shared/IconAction"
+import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { formatCurrency, shortOrderId } from "@/lib/format"
 import { adminService } from "@/services/admin"
@@ -25,17 +26,17 @@ export function AdminOrders() {
   const [search, setSearch] = React.useState("")
   const [status, setStatus] = React.useState("")
   const [paymentStatus, setPaymentStatus] = React.useState("")
-  const [from, setFrom] = React.useState("")
-  const [to, setTo] = React.useState("")
+  const [date, setDate] = React.useState("")
+  const [sort, setSort] = React.useState<"newest" | "oldest">("newest")
   const [selected, setSelected] = React.useState<Order | null>(null)
 
   const query = useQuery({
-    queryKey: ["admin", "orders", { page, search, status, paymentStatus, from, to }],
+    queryKey: ["admin", "orders", { page, search, status, paymentStatus, date, sort }],
     queryFn: () =>
       adminService.getOrders({
         page, limit: 10,
         search: search || undefined, status: status || undefined, paymentStatus: paymentStatus || undefined,
-        from: from || undefined, to: to || undefined,
+        date: date || undefined, sort,
       }),
   })
   const refund = useAdminMutation((id: string) => adminService.refundOrder(id), "Order refunded")
@@ -73,10 +74,27 @@ export function AdminOrders() {
         selects={[
           { key: "status", label: "Order status", value: status, onChange: (v) => { setStatus(v); setPage(1) }, options: [{ value: "", label: "All order statuses" }, ...orderStatuses.map((s) => ({ value: s, label: cap(s) }))] },
           { key: "payment", label: "Payment status", value: paymentStatus, onChange: (v) => { setPaymentStatus(v); setPage(1) }, options: [{ value: "", label: "All payments" }, ...["unpaid", "paid", "failed", "refunded"].map((s) => ({ value: s, label: cap(s) }))] },
+          {
+            key: "sort", label: "Sort by date", value: sort,
+            onChange: (v) => { setSort(v as "newest" | "oldest"); setPage(1) },
+            options: [{ value: "newest", label: "Newest first" }, { value: "oldest", label: "Oldest first" }],
+          },
         ]}
       >
-        <Input type="date" aria-label="From date" value={from} max={to || undefined} onChange={(e) => { setFrom(e.target.value); setPage(1) }} className="h-11 w-40 rounded-full px-4" />
-        <Input type="date" aria-label="To date" value={to} min={from || undefined} onChange={(e) => { setTo(e.target.value); setPage(1) }} className="h-11 w-40 rounded-full px-4" />
+        <div className="flex items-center gap-1.5">
+          <Input
+            type="date"
+            aria-label="Filter by date"
+            value={date}
+            onChange={(e) => { setDate(e.target.value); setPage(1) }}
+            className="h-11 w-40 rounded-full px-4"
+          />
+          {date ? (
+            <Button variant="ghost" size="icon" aria-label="Clear date filter" className="rounded-full shadow-none" onClick={() => { setDate(""); setPage(1) }}>
+              <X aria-hidden="true" />
+            </Button>
+          ) : null}
+        </div>
       </FilterBar>
       <DataTable columns={columns} rows={query.data?.data} rowKey={(o) => o._id} isLoading={query.isPending} isError={query.isError} onRetry={() => query.refetch()} emptyTitle="No orders found" meta={query.data?.meta} onPageChange={setPage} />
 

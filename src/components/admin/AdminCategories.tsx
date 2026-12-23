@@ -90,8 +90,8 @@ export function AdminCategories() {
   const [editing, setEditing] = React.useState<Category | null>(null)
   const [open, setOpen] = React.useState(false)
   const query = useQuery({
-    queryKey: ["admin", "categories"],
-    queryFn: async () => (await adminService.getCategories({ limit: 100 })).data,
+    queryKey: ["admin", "categories", "all"],
+    queryFn: async () => (await adminService.getCategories({ limit: 100, active: false })).data,
   })
   const remove = useAdminMutation((id: string) => adminService.deleteCategory(id), "Category deleted", {
     409: "This category still has listings, so it can't be deleted. Deactivate it instead.",
@@ -151,3 +151,4 @@ export function AdminCategories() {
     </div>
   )
 }
+
