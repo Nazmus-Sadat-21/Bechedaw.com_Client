@@ -1,3 +1,6 @@
+"use client"
+
+import * as React from "react"
 import Link from "next/link"
 
 import { cn } from "@/lib/utils"
@@ -5,6 +8,7 @@ import { cn } from "@/lib/utils"
 interface LogoProps {
   className?: string
   href?: string | null
+  onClick?: React.MouseEventHandler<HTMLAnchorElement>
   showDomain?: boolean
   compact?: boolean
   /** Drops ".com" below 400px so tight bars such as the navbar do not overflow. */
@@ -16,6 +20,7 @@ interface LogoProps {
 export function Logo({
   className,
   href = "/",
+  onClick,
   showDomain = true,
   compact = false,
   shrinkOnMobile = false,
@@ -35,7 +40,7 @@ export function Logo({
   if (compact) {
     if (href === null) return mark
     return (
-      <Link href={href} aria-label="Bechedaw home" className="inline-flex rounded-lg">
+      <Link href={href} onClick={onClick} aria-label="Bechedaw home" className="inline-flex rounded-lg">
         {mark}
       </Link>
     )
@@ -69,7 +74,11 @@ export function Logo({
   if (href === null) return content
 
   return (
-    <Link href={href} aria-label="Bechedaw home" className="inline-flex rounded-lg transition-opacity hover:opacity-80"
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-label="Bechedaw home"
+      className="inline-flex rounded-lg transition-opacity hover:opacity-80"
     >
       {content}
     </Link>

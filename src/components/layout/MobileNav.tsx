@@ -41,7 +41,7 @@ export function MobileNav() {
       <SheetContent side="left" className="w-[85%] sm:max-w-sm">
         <SheetHeader>
           <SheetTitle>
-            <Logo href="/" />
+            <Logo href="/#banner" onClick={() => setOpen(false)} />
           </SheetTitle>
         </SheetHeader>
         <nav aria-label="Mobile navigation" className="flex flex-col gap-1 px-4">

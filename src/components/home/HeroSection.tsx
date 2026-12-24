@@ -15,7 +15,7 @@ const trust = [
 
 export function HeroSection() {
   return (
-    <section className="px-2 pt-2 md:px-4 md:pt-3">
+    <section id="banner" className="scroll-mt-20 px-2 pt-2 md:px-4 md:pt-3">
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 overflow-hidden rounded-[2rem] border border-ink-600/60 bg-ink px-5 pt-12 pb-6 text-paper sm:px-10 md:rounded-[2.5rem] md:pt-16 lg:grid-cols-12 lg:gap-8 lg:py-14 lg:pr-10 lg:pl-14">
         <div className="relative z-10 flex min-w-0 flex-col gap-7 lg:col-span-7">
           <h1 className="display-wide text-[2.6rem] text-paper sm:text-6xl lg:text-6xl xl:text-[4.6rem]">

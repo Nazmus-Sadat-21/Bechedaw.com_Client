@@ -69,7 +69,7 @@ export function AssistantLauncher() {
         onClick={() => void openAssistant()}
         disabled={loading}
         className={cn(
-          "group fixed right-4 bottom-4 z-40 h-14 min-w-14 gap-0 rounded-full border-2 border-bone-50 bg-ignition px-4 text-ink shadow-xl hover:bg-ignition-600 md:right-6 md:bottom-6",
+          "group fixed right-4 bottom-4 z-40 h-14 min-w-14 gap-0 rounded-full border-2 border-bone-50 bg-ignition px-4 text-ink shadow-[0_10px_30px_-8px_rgba(255,90,31,0.75)] ring-4 ring-ignition/20 transition-all hover:bg-ignition-600 hover:shadow-[0_14px_36px_-8px_rgba(255,90,31,0.85)] hover:ring-ignition/30 md:right-6 md:bottom-6",
           onAuthPage && "max-lg:hidden",
           inDashboard && "hidden",
           open && "pointer-events-none opacity-0"

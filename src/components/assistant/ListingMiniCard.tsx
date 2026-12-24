@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { MapPin } from "lucide-react"
+import { ArrowUpRight, MapPin } from "lucide-react"
 
 import { ConditionBadge } from "@/components/shared/ConditionBadge"
 import { PriceTag } from "@/components/shared/PriceTag"
@@ -22,15 +22,27 @@ export function ListingMiniCard({ listing }: { listing: AssistantListing }) {
   return (
     <Link
       href={`/listings/${listing.id}`}
-      className="flex gap-3 rounded-2xl border border-bone-300 bg-bone-50 p-2 transition-colors hover:border-graphite"
+      className="group/card flex gap-3 rounded-2xl border border-bone-200 bg-bone-50 p-2.5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-ignition hover:shadow-brand focus-visible:ring-2 focus-visible:ring-ignition motion-reduce:transition-none"
     >
       <div className="relative size-18 shrink-0 overflow-hidden rounded-xl bg-bone-200">
         {image ? (
-          <Image src={image} alt={listing.title} fill sizes="64px" className="object-cover" />
+          <Image
+            src={image}
+            alt={listing.title}
+            fill
+            sizes="72px"
+            className="object-cover transition-transform duration-300 group-hover/card:scale-105 motion-reduce:transition-none"
+          />
         ) : null}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="line-clamp-1 text-sm font-bold">{listing.title}</p>
+      <div className="flex min-w-0 flex-1 flex-col gap-1 py-0.5">
+        <div className="flex items-center gap-1">
+          <p className="min-w-0 flex-1 truncate text-sm font-bold">{listing.title}</p>
+          <ArrowUpRight
+            className="size-3.5 shrink-0 text-graphite-muted transition-colors group-hover/card:text-ignition"
+            aria-hidden="true"
+          />
+        </div>
         <div className="flex items-center justify-between gap-2">
           <PriceTag value={listing.price} size="sm" />
           <ConditionBadge condition={listing.condition} />

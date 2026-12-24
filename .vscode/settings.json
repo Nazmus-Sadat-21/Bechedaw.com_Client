@@ -1,0 +1,13 @@
+{
+  // Turbopack writes generated files under .next on Windows; VS Code's file
+  // watcher/search holding handles there causes "Access is denied (os error 5)".
+  "files.watcherExclude": {
+    "**/.next/**": true
+  },
+  "files.exclude": {
+    "**/.next": true
+  },
+  "search.exclude": {
+    "**/.next": true
+  }
+}

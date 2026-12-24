@@ -160,6 +160,25 @@
     @apply bg-background text-foreground font-sans text-base antialiased;
   }
 
+  /* Every interactive control should signal that it is clickable. */
+  :where(
+      a[href],
+      button:not(:disabled),
+      select:not(:disabled),
+      summary,
+      label:has(input[type="radio"], input[type="checkbox"]),
+      [role="button"]:not([aria-disabled="true"]),
+      [role="link"]:not([aria-disabled="true"]),
+      [role="menuitem"]:not([aria-disabled="true"]),
+      [role="option"]:not([aria-disabled="true"]),
+      [data-slot="button"]:not(:disabled),
+      [data-slot="native-select"]:not(:disabled),
+      [data-slot$="-trigger"]:not(:disabled):not([data-disabled]),
+      [data-slot$="-item"]:not(:disabled):not([data-disabled])
+    ) {
+    cursor: pointer;
+  }
+
   h1,
   h2,
   h3,
@@ -227,14 +246,37 @@
   mask-image: radial-gradient(circle at 50% 1.9rem, transparent 0.6rem, #000 0.65rem);
 }
 
-/* Bar along the bottom of a toast showing the time left (matches its 4.5s duration). */
+/* Warm ignition glow along the top-right of the assistant header. */
+@utility assistant-header {
+  background:
+    radial-gradient(
+      circle at 85% -25%,
+      color-mix(in srgb, var(--ignition) 34%, transparent),
+      transparent 58%
+    ),
+    var(--ink);
+}
+
+/* Elevated shop-tag toast with a tone-coloured accent and a countdown bar (4.5s). */
 @utility toast-tag {
+  position: relative;
+  border: 1px solid var(--bone-300);
+  border-left: 3px solid var(--toast-tone, var(--graphite));
+  box-shadow:
+    0 1px 0 rgb(23 24 27 / 0.05),
+    0 12px 32px -12px rgb(23 24 27 / 0.28),
+    0 3px 10px -6px rgb(23 24 27 / 0.12);
+
   &:not([data-type="loading"])::after {
     content: "";
     position: absolute;
     inset: auto 0 0 0;
     height: 3px;
-    background: var(--toast-tone, var(--graphite));
+    background: linear-gradient(
+      90deg,
+      var(--toast-tone, var(--graphite)),
+      color-mix(in srgb, var(--toast-tone, var(--graphite)) 45%, var(--bone-50))
+    );
     transform-origin: left;
     animation: toast-timer 4.5s linear forwards;
   }
@@ -242,12 +284,29 @@
     animation-play-state: paused;
   }
 }
+
 @keyframes toast-timer {
   to {
     transform: scaleX(0);
   }
 }
+
+@keyframes toast-icon-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-sonner-toast]::after,
+  [data-sonner-toast] [data-icon] {
+    animation: none !important;
+  }
   [data-sonner-toast]::after {
     display: none;
   }

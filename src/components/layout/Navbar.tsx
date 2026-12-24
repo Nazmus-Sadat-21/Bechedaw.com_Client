@@ -18,11 +18,24 @@ export function Navbar() {
   const reduceMotion = useReducedMotion()
   const [hovered, setHovered] = React.useState<string | null>(null)
 
+  const handleLogoClick = React.useCallback((event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return
+    }
+    // On the home page, smoothly scroll to the banner instead of reloading.
+    // Elsewhere, let Next.js navigate to /#banner (html has scroll-behavior: smooth).
+    const banner = document.getElementById("banner")
+    if (!banner) return
+    event.preventDefault()
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    banner.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "start" })
+  }, [])
+
   return (
     <header className="sticky top-0 z-40 px-2 pt-2 md:px-4 md:pt-3">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center gap-1 rounded-2xl border border-bone-300 bg-bone-50/90 px-1.5 shadow-brand backdrop-blur-xl sm:gap-2 sm:px-3 md:gap-4">
         <MobileNav />
-        <Logo shrinkOnMobile />
+        <Logo shrinkOnMobile href="/#banner" onClick={handleLogoClick} />
         <nav
           aria-label="Main navigation"
           onMouseLeave={() => setHovered(null)}

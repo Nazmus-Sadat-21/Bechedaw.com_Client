@@ -98,12 +98,13 @@ export function ListingBrowser({ categoryId }: ListingBrowserProps) {
   if (query.maxPrice !== undefined) chips.push({ key: "maxPrice", label: `Max ${formatCurrency(query.maxPrice)}` })
   if (query.location) chips.push({ key: "location", label: `Location: ${query.location}` })
 
-  const panel = (
+  const panel = (showHeader: boolean) => (
     <FilterPanel
       query={query}
       categories={categories}
       hideCategory={Boolean(categoryId)}
       priceError={priceError}
+      showHeader={showHeader}
       onChange={update}
       onClear={clearAll}
     />
@@ -117,7 +118,9 @@ export function ListingBrowser({ categoryId }: ListingBrowserProps) {
   return (
     <div className="grid gap-8 lg:grid-cols-[18.5rem_1fr]">
       <aside className="hidden lg:block" aria-label="Filters">
-        <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-3xl border border-bone-300 bg-bone-50 p-5 [scrollbar-width:thin]">{panel}</div>
+        <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-3xl border border-bone-300 bg-bone-50 p-5 shadow-brand [scrollbar-width:thin]">
+          {panel(true)}
+        </div>
       </aside>
 
       <div className="flex min-w-0 flex-col gap-5">
@@ -132,7 +135,7 @@ export function ListingBrowser({ categoryId }: ListingBrowserProps) {
                 <SheetHeader>
                   <SheetTitle className="display-wide text-2xl">Filters</SheetTitle>
                 </SheetHeader>
-                <div className="px-4 pb-6">{panel}</div>
+                <div className="px-4 pb-6">{panel(false)}</div>
               </SheetContent>
             </Sheet>
             <p className="font-display text-lg font-extrabold" aria-live="polite">
@@ -147,7 +150,7 @@ export function ListingBrowser({ categoryId }: ListingBrowserProps) {
               id="sort"
               value={query.sort ?? "newest"}
               onChange={(event) => update({ sort: event.target.value === "newest" ? undefined : event.target.value })}
-              className="[&_select]:h-11 [&_select]:rounded-full [&_select]:bg-bone-50 [&_select]:pl-4 [&_select]:font-semibold"
+              className="[&_select]:h-11 [&_select]:rounded-full [&_select]:border-bone-300 [&_select]:bg-bone-50 [&_select]:pl-4 [&_select]:font-semibold [&_select]:hover:border-graphite"
             >
               {sortOptions.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -165,7 +168,7 @@ export function ListingBrowser({ categoryId }: ListingBrowserProps) {
                 <button
                   type="button"
                   onClick={() => update({ [chip.key]: undefined })}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-graphite px-3.5 py-1.5 text-sm font-medium text-bone transition-colors hover:bg-ignition hover:text-ink"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-graphite px-3.5 py-1.5 text-sm font-medium text-bone shadow-sm transition-all hover:bg-ignition hover:text-ink"
                   aria-label={`Remove filter ${chip.label}`}
                 >
                   {chip.label}
