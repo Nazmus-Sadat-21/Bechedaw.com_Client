@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { Archivo, Inter, JetBrains_Mono } from "next/font/google"
 
 import { AssistantLauncher } from "@/components/assistant/AssistantLauncher"
+import { IntroLoader } from "@/components/shared/IntroLoader"
 import { Providers } from "@/components/shared/Providers"
 
 import "./globals.css"
@@ -73,8 +74,16 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${archivo.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{if(sessionStorage.getItem('bechedaw:intro-seen')==='1'||matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.dataset.intro='seen';sessionStorage.setItem('bechedaw:intro-seen','1')}}catch(e){}",
+          }}
+        />
+      </head>
       <body>
         <Providers>
+          <IntroLoader />
           {children}
           <AssistantLauncher />
         </Providers>

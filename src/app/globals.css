@@ -311,3 +311,152 @@
     display: none;
   }
 }
+
+/* First-visit intro curtain */
+html[data-intro="seen"] [data-intro-loader] {
+  display: none !important;
+}
+
+.intro-curtain {
+  animation: intro-curtain-exit 0.7s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+  animation-play-state: paused;
+}
+.intro-curtain[data-exit="true"] {
+  animation-play-state: running;
+}
+
+.intro-glow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ignition) 30%, transparent), transparent 65%);
+  filter: blur(18px);
+  animation: intro-breathe 3s ease-in-out infinite;
+}
+.intro-glow-2 {
+  background: radial-gradient(circle, color-mix(in srgb, var(--ignition) 16%, transparent), transparent 68%);
+  filter: blur(24px);
+  animation: intro-breathe 3.8s ease-in-out infinite reverse;
+}
+
+.intro-pulse {
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--ignition) 60%, transparent);
+  animation: intro-pulse 1.6s ease-out infinite;
+}
+
+.intro-rise {
+  animation: intro-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.intro-swing {
+  transform-origin: 50% -1.75rem;
+  animation: intro-swing 3.2s ease-in-out infinite;
+}
+
+.intro-string {
+  position: relative;
+  display: block;
+  height: 2.2rem;
+  width: 1px;
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+}
+.intro-string::before {
+  content: "";
+  position: absolute;
+  top: -0.35rem;
+  left: 50%;
+  width: 0.55rem;
+  height: 0.55rem;
+  transform: translateX(-50%);
+  border: 1px solid color-mix(in srgb, var(--paper) 55%, transparent);
+  border-radius: 9999px;
+}
+
+.intro-shimmer {
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    color-mix(in srgb, var(--ignition) 28%, transparent) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  animation: intro-shimmer 2.4s ease-in-out infinite;
+}
+
+.intro-stamp {
+  animation: intro-stamp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+}
+
+.intro-stage {
+  display: inline-block;
+  animation: intro-stage 0.35s ease-out both;
+}
+
+@keyframes intro-curtain-exit {
+  to {
+    transform: translateY(-100%);
+  }
+}
+@keyframes intro-breathe {
+  50% {
+    opacity: 0.55;
+    transform: scale(1.08);
+  }
+}
+@keyframes intro-pulse {
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.6rem transparent;
+  }
+}
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.96);
+  }
+}
+@keyframes intro-swing {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@keyframes intro-shimmer {
+  0% {
+    transform: translateX(-120%);
+  }
+  65%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+@keyframes intro-stamp {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(28deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(12deg);
+  }
+}
+@keyframes intro-stage {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-curtain,
+  .intro-glow,
+  .intro-glow-2,
+  .intro-pulse,
+  .intro-rise,
+  .intro-swing,
+  .intro-shimmer,
+  .intro-stamp,
+  .intro-stage {
+    animation: none !important;
+  }
+}
